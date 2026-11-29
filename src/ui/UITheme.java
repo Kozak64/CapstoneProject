@@ -134,10 +134,6 @@ public final class UITheme {
 
     private UITheme() {}
 
-    // -------------------------------------------------------------------------
-    // Unified Adaptive Window & Frame Transition Helpers
-    // -------------------------------------------------------------------------
-
     /**
      * Alias for configureWindow so dashboards and auth forms share one unified
      * adaptive full-screen window helper.

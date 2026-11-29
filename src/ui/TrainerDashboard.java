@@ -25,7 +25,6 @@ public class TrainerDashboard extends JFrame {
     private JLabel lblLogo;
     private JLabel lblHeroHeadline;
     private JLabel lblHeroSubheadline;
-
     private JLabel DashboardTitle;
     private JLabel Subtitle = new JLabel();
     private JPanel welcomeCardPanel;
@@ -36,14 +35,12 @@ public class TrainerDashboard extends JFrame {
     private JLabel lblTrainerIdValue;
     private JLabel lblSpecializationValue;
     private JLabel lblScheduleValue;
-
     private JTabbedPane tabbedPane1;
     private JPanel tabMySessions;
     private JScrollPane sessionsScrollPane;
     private JTable Sessiontabel;
     private JButton updateScheduleButton;
     private JButton cancelSessionButton;
-
     private JPanel tabMarkAttendance;
     private JComboBox<String> cmSessionFilter;
     private JScrollPane attendanceScrollPane;
