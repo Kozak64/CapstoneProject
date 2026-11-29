@@ -86,8 +86,8 @@ public class RegisterForm extends JFrame {
         CustomIDTF = new UITheme.DarkTextField("xx-xxxx-xxx", 38);
         passwordTextField = new UITheme.DarkPasswordField("Enter password", 38);
         confirmTextField = new UITheme.DarkPasswordField("Confirm password", 38);
-        registerButton = new UITheme.GradientButton("CREATE ACCOUNT \u2192");
-        BackButton = new UITheme.OutlineAccentButton("\u2190 BACK");
+        registerButton = new UITheme.GradientButton("Create Account", UITheme.PRIMARY_BLUE, UITheme.PRIMARY_BLUE);
+        BackButton = new UITheme.OutlineAccentButton("Back");
     }
 
     private void handleRegistration() {

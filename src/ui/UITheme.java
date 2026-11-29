@@ -2384,7 +2384,7 @@ public final class UITheme {
      * Compatible with IntelliJ .form GridLayoutManager margins via custom-create="true".
      */
     public static class GlassCardPanel extends JPanel {
-        private static final int ARC = 32;
+        private static final int ARC = 14;
         private static final int SHADOW_TOP = 6;
         private static final int SHADOW_SIDE = 10;
         private static final int SHADOW_BOTTOM = 12;
@@ -2432,27 +2432,13 @@ public final class UITheme {
 
                 RoundRectangle2D cardShape = new RoundRectangle2D.Double(x, y, w, h, ARC, ARC);
 
-                // Semi-transparent dark navy glass fill
-                g2.setColor(GLASS_CARD_FILL);
+                // Solid dark surface with crisp 1px neutral border (no glass sheen or neon halo)
+                g2.setColor(SURFACE_DARK);
                 g2.fill(cardShape);
 
-                // Subtle frosted inner vertical highlight sheen
-                GradientPaint sheen = new GradientPaint(
-                        x, y, new Color(255, 255, 255, 16),
-                        x, y + h * 0.45f, new Color(255, 255, 255, 0)
-                );
-                g2.setPaint(sheen);
-                g2.fill(cardShape);
-
-                // Soft electric blue outer halo
-                g2.setStroke(new BasicStroke(3.0f));
-                g2.setColor(new Color(10, 132, 255, 32));
-                g2.draw(new RoundRectangle2D.Double(x - 0.5, y - 0.5, w + 1.0, h + 1.0, ARC + 1, ARC + 1));
-
-                // Crisp 1.5px electric blue glass border
-                g2.setStroke(new BasicStroke(1.5f));
-                g2.setColor(GLASS_CARD_BORDER);
-                g2.draw(new RoundRectangle2D.Double(x + 0.75, y + 0.75, w - 1.5, h - 1.5, ARC, ARC));
+                g2.setStroke(new BasicStroke(1.0f));
+                g2.setColor(INPUT_BORDER);
+                g2.draw(new RoundRectangle2D.Double(x + 0.5, y + 0.5, w - 1.0, h - 1.0, ARC, ARC));
             }
 
             g2.dispose();
@@ -2836,13 +2822,9 @@ public final class UITheme {
                 c2 = adjustBrightness(endColor, 20);
             }
 
-            int effectiveArc = Math.min(arc, h);
+            int effectiveArc = Math.min(10, h);
             RoundRectangle2D shape = new RoundRectangle2D.Double(0, 0, w, h, effectiveArc, effectiveArc);
-            g2.setPaint(new GradientPaint(0, 0, c1, w, 0, c2));
-            g2.fill(shape);
-
-            // Subtle top specular highlight
-            g2.setPaint(new GradientPaint(0, 0, new Color(255, 255, 255, 34), 0, h * 0.5f, new Color(255, 255, 255, 0)));
+            g2.setColor(c1);
             g2.fill(shape);
 
             // Centered bold white label

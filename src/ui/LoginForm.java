@@ -50,9 +50,9 @@ public class LoginForm extends JFrame {
         cardPanel = new UITheme.GlassCardPanel();
         textField1 = new UITheme.DarkTextField("xx-xxxx-xxx");
         passwordField1 = new UITheme.DarkPasswordField("Enter password");
-        loginButton = new UITheme.GradientButton("LOG IN \u2192");
+        loginButton = new UITheme.GradientButton("Log In", UITheme.PRIMARY_BLUE, UITheme.PRIMARY_BLUE);
         dividerPanel = new UITheme.DividerWithLabel("or");
-        registerButton = new UITheme.OutlineAccentButton("CREATE NEW ACCOUNT");
+        registerButton = new UITheme.OutlineAccentButton("Create New Account");
     }
 
     private void handleLogin() {

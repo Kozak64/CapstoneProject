@@ -208,7 +208,7 @@
               </grid>
             </constraints>
             <properties>
-              <text value="CREATE ACCOUNT →"/>
+              <text value="Create Account"/>
             </properties>
           </component>
           <component id="r1005" class="javax.swing.JLabel" binding="footerLabel">
@@ -220,7 +220,7 @@
               <foreground color="-10193781"/>
               <horizontalAlignment value="0"/>
               <opaque value="false"/>
-              <text value="&lt;html&gt;&lt;div style='text-align:center; padding-top:6px;'&gt;In this town, everybody goes out partying except us.&lt;br&gt;Huss. Huss. Huss.&lt;/div&gt;&lt;/html&gt;"/>
+              <text value=""/>
             </properties>
           </component>
           <component id="1e3f9" class="javax.swing.JButton" binding="BackButton" custom-create="true">
@@ -230,7 +230,7 @@
               </grid>
             </constraints>
             <properties>
-              <text value="← BACK"/>
+              <text value="Back"/>
             </properties>
           </component>
         </children>
