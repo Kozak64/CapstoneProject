@@ -364,8 +364,8 @@ public class AdminDashboard extends JFrame {
             UITheme.showMessageDialog(this,
                     "Member registered successfully!\n\nUser ID: " + id + "\nDefault Password: " + "pass123",
                     "Member Added", JOptionPane.INFORMATION_MESSAGE);
-        } catch (DuplicateUserException ex) {
-            UITheme.showMessageDialog(this, ex.getMessage(), "Duplicate Email Error", JOptionPane.ERROR_MESSAGE);
+        } catch (DuplicateUserException | IllegalArgumentException ex) {
+            UITheme.showMessageDialog(this, ex.getMessage(), "Could Not Add Member", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -457,7 +457,8 @@ public class AdminDashboard extends JFrame {
         if (!requireSelection(tblTrainers, "trainer")) return;
         int row = tblTrainers.getSelectedRow();
         String userId = trainersModel.getValueAt(row, 0).toString();
-        Trainer t = (Trainer) manager.findUserById(userId);
+        User u = manager.findUserById(userId);
+        if (!(u instanceof Trainer t)) return;
 
         String updated = UITheme.showInputDialog(this, "New Schedule:", t.getSchedule());
         if (updated != null && !updated.trim().isEmpty()) {
@@ -484,7 +485,7 @@ public class AdminDashboard extends JFrame {
 
             manager.addPlan(name.trim(), price, months, desc.trim());
             reloadAll();
-        } catch (NumberFormatException ex) {
+        } catch (IllegalArgumentException ex) {
             UITheme.showMessageDialog(this,
                     "Price must be a non-negative number and duration a positive whole number.",
                     "Invalid Input", JOptionPane.ERROR_MESSAGE);
