@@ -261,7 +261,7 @@ public class GymSystemManager {
 
     // --- Member Actions ---
 
-    public void bookSession(Member member, int sessionID) {
+    public void bookSession(Member member, int sessionID) throws SessionFullException {
         Session session = findSessionById(sessionID);
         if (session == null) {
             throw new IllegalArgumentException("Session not found.");

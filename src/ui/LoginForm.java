@@ -41,6 +41,21 @@ public class LoginForm extends JFrame {
         passwordField1.addActionListener(e -> handleLogin());
         registerButton.addActionListener(e -> UITheme.switchFrame(this, new RegisterForm()));
 
+        textField1.addKeyListener(new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyReleased(java.awt.event.KeyEvent e) {
+                if (e.getKeyCode() == java.awt.event.KeyEvent.VK_BACK_SPACE) return;
+                String d = textField1.getText().replaceAll("[^0-9]", "");
+                if (d.length() > 9) d = d.substring(0, 9);
+                if (d.length() >= 6) {
+                    d = d.substring(0, 2) + "-" + d.substring(2, 6) + "-" + d.substring(6);
+                } else if (d.length() >= 2) {
+                    d = d.substring(0, 2) + "-" + d.substring(2);
+                }
+                if (!textField1.getText().equals(d)) textField1.setText(d);
+            }
+        });
+
 
     }
 

@@ -1,5 +1,6 @@
 package models;
 
+import exceptions.SessionFullException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,12 +36,12 @@ public class Session {
     public void setSessionDate(LocalDateTime sessionDate) { this.sessionDate = sessionDate; }
     public void setStatus(String status) { this.status = status; }
 
-    public void book(Member member) {
+    public void book(Member member) throws SessionFullException {
         if ("Cancelled".equalsIgnoreCase(status)) {
-            throw new IllegalStateException("Cannot book a cancelled session.");
+            throw new SessionFullException("Cannot book a cancelled session.");
         }
         if (enrolledMembers.size() >= maxCapacity) {
-            throw new IllegalStateException("Session is already full.");
+            throw new SessionFullException("Session is already full.");
         }
         if (!enrolledMembers.contains(member)) {
             enrolledMembers.add(member);

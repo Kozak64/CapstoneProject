@@ -1,5 +1,6 @@
 package ui;
 
+import exceptions.SessionFullException;
 import models.*;
 import services.GymSystemManager;
 
@@ -96,13 +97,13 @@ public class MemberDashboard extends JFrame {
                 520
         );
         btnLogout = new UITheme.OutlineAccentButton(
-                "LOGOUT",
+                "Logout",
                 UITheme.LOGOUT_BORDER,
                 UITheme.TEXT_LIGHT,
                 36,
                 104,
                 1.0f,
-                16
+                10
         );
 
         welcomeCardPanel = new UITheme.DarkGlassCard();
@@ -125,21 +126,25 @@ public class MemberDashboard extends JFrame {
         priceCardPanel = new UITheme.DarkInsetPanel();
 
         btnCancelSession = new UITheme.OutlineAccentButton(
-                "CANCEL SESSION",
+                "Cancel Session",
                 UITheme.STATUS_RED,
                 UITheme.STATUS_RED,
                 42,
                 172,
                 1.5f,
-                20
+                10
         );
         btnBookSession = new UITheme.GradientButton(
-                "BOOK SELECTED SESSION \u2192",
+                "Book Selected Session",
+                UITheme.PRIMARY_BLUE,
+                UITheme.PRIMARY_BLUE,
                 42,
                 244
         );
         btnRenewPay = new UITheme.GradientButton(
-                "PROCESS PAYMENT / RENEW",
+                "Process Payment / Renew",
+                UITheme.PRIMARY_BLUE,
+                UITheme.PRIMARY_BLUE,
                 44,
                 260
         );
@@ -330,7 +335,7 @@ public class MemberDashboard extends JFrame {
                         "Booking Confirmed",
                         JOptionPane.INFORMATION_MESSAGE
                 );
-            } catch (IllegalStateException | IllegalArgumentException ex) {
+            } catch (SessionFullException | IllegalStateException | IllegalArgumentException ex) {
                 UITheme.showMessageDialog(this, ex.getMessage(), "Cannot Book Session", JOptionPane.WARNING_MESSAGE);
             }
         });
