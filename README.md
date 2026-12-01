@@ -107,7 +107,7 @@ All fields in every model class are **`private`**, and every write goes through 
 | `User` | `userID`, `name`, `email`, `password`, `role` | `setUserID()` enforces the `XX-XXXX-XXX` format via `matches("\\d{2}-\\d{4}-\\d{3}")`; `setName()` rejects empty names; `setEmail()` requires `@`; `setPassword()` requires at least 4 characters. |
 | `MembershipPlan` | `planID`, `planName`, `price`, `durationMonths`, `description` | `setPrice()` throws if the price is negative; `setDurationMonths()` throws if the duration is 0 or below. |
 | `Payment` | `paymentID`, `member`, `plan`, `amount`, `paymentDate`, `method`, `status` | `setAmount()` throws if the amount is `<= 0`. |
-| `Member` | `membershipNumber`, `membershipPlan`, `joinDate`, `expiryDate`, `status`, `bookedSessions` | `bookSession()` throws `IllegalStateException` when the account is not "Active"; `renewPlan()` recalculates expiryDate from the later of today or the current expiry and reactivates the membership. |
+| `Member` | `membershipNumber`, `membershipPlan`, `joinDate`, `expiryDate`, `status`, `bookedSessions` | `renewPlan()` recalculates `expiryDate` from the later of today or the current expiry and reactivates the membership (`GymSystemManager.bookSession()` enforces active status). |
 | `Session` | `sessionID`, `trainer`, `enrolledMembers`, `sessionDate`, `type`, `maxCapacity`, `status` | `book()` throws if the session is `"Cancelled"` or already at `maxCapacity`. |
 | `Attendance` | `attendanceID`, `member`, `session`, `checkInTime`, `present` | `setPresent()` / `setCheckInTime()` are the only mutators; the timestamp is captured internally at construction. |
 
@@ -191,7 +191,6 @@ classDiagram
         -LocalDate expiryDate
         -String status
         -List~Session~ bookedSessions
-        +bookSession(Session) void
         +renewPlan(MembershipPlan) void
         +getDashBoardTitle() String
         +toString() String
@@ -238,6 +237,16 @@ classDiagram
         +toString() String
     }
 
+    class PaymentDecorator {
+        <<abstract>>
+        #PaymentProcess wrappedPayment
+        +processPayment() void
+    }
+
+    class ReceiptAuditDecorator {
+        +processPayment() void
+    }
+
     class Session {
         -int sessionID
         -Trainer trainer
@@ -249,7 +258,6 @@ classDiagram
         +book(Member) void
         +cancel(Member) void
         +cancelSession() void
-        +markAttendance(Member, boolean) Attendance
         +toString() String
     }
 
@@ -386,18 +394,10 @@ public void setUserID(String userID) {
     this.userID = userID.trim();
 }
 
-// Member.java - business rule, not a format problem
-public void bookSession(Session session) {
-    if (!"Active".equalsIgnoreCase(status)) {
-        throw new IllegalStateException("Cannot book session: membership is " + status);
-    }
-    bookedSessions.add(session);
-}
-
-// Session.java - capacity rule
-public void book(Member member) {
-    if ("Cancelled".equalsIgnoreCase(status)) throw new IllegalStateException("Cannot book a cancelled session.");
-    if (enrolledMembers.size() >= maxCapacity) throw new IllegalStateException("Session is already full.");
+// Session.java - capacity & cancellation rule
+public void book(Member member) throws SessionFullException {
+    if ("Cancelled".equalsIgnoreCase(status)) throw new SessionFullException("Cannot book a cancelled session.");
+    if (enrolledMembers.size() >= maxCapacity) throw new SessionFullException("Session is already full.");
     ...
 }
 
@@ -491,15 +491,16 @@ The GUI is built with **Java Swing**, designed in the IntelliJ GUI Designer (`.f
 **Business flow behind the screens**
 
 1. RegisterForm → `GymSystemManager.registerMember()` creates a Member with status Inactive and no plan and assigns a generated User ID.
-2. Logging in with an Inactive account works, but booking a session is blocked by `Member.bookSession()` until a plan is purchased.
+2. Logging in with an Inactive account works, but booking a session is blocked by `GymSystemManager.bookSession()` until a plan is purchased.
 3. MemberDashboard "Process Payment / Renew" → `GymSystemManager.processPayment()` creates a Payment, calls `payment.processPayment()` (which verifies the amount covers the plan price), and on success `member.renewPlan()` sets the plan, extends expiryDate from the later of today or the current expiry, and flips the status to Active.
 4. Booking → `Session.book()` enforces the capacity and cancelled-session rules; trainers then mark attendance; admins oversee everything and edit the catalog.
 
 **Shared dialog helpers** keep the screens consistent: `UITheme.showMessageDialog(...)` for confirmations and caught errors, `UITheme.showConfirmDialog(...)` for Logout / Cancel Session / Remove Member / Remove Trainer / Delete Plan, and `UITheme.showInputDialog(...)` for quick inputs (new schedule date, member/trainer fields, plan price).
 
-### 3.4 Design Pattern - Singleton
+### 3.4 Design Patterns - Singleton, Facade, and Decorator
 
-`GymSystemManager` uses the **Singleton** pattern so that exactly one object owns the application data; every screen reads and writes the same lists instead of passing collections around.
+* **Singleton & Facade (`GymSystemManager`):** Ensures exactly one object owns the application data and acts as a single facade over `FileStorageService` and all `models.*` entities so UI screens never touch CSV files directly.
+* **Decorator (`PaymentDecorator` & `ReceiptAuditDecorator`):** Wraps `PaymentProcess` (`Payment`) to append timestamped receipt records to `data/receipts.txt` whenever a payment succeeds, without modifying `Payment.java`.
 
 ```java
 public class GymSystemManager {
@@ -583,7 +584,8 @@ GymMembershipSystem/
 │   ├── plans.csv
 │   ├── sessions.csv
 │   ├── payments.csv
-│   └── attendance.csv
+│   ├── attendance.csv
+│   └── receipts.txt
 └── src/
     ├── models/
     │   ├── User.java                  (abstract — Abstraction, Encapsulation)
@@ -593,6 +595,8 @@ GymMembershipSystem/
     │   ├── MembershipPlan.java        (Encapsulation — validated setters)
     │   ├── PaymentProcess.java        (interface — Abstraction)
     │   ├── Payment.java               (implements PaymentProcess)
+    │   ├── PaymentDecorator.java      (abstract Decorator on PaymentProcess)
+    │   ├── ReceiptAuditDecorator.java (logs completed receipts to receipts.txt)
     │   ├── Session.java               (association: trainer + enrolled members)
     │   └── Attendance.java            (join record: member + session)
     ├── services/
