@@ -322,38 +322,61 @@ classDiagram
     class DuplicateUserException {
         <<checked>>
     }
+
     class InvalidLoginException {
         <<checked>>
     }
+
     class InvalidPaymentException {
         <<checked>>
     }
+
     class SessionFullException {
         <<checked>>
     }
 
+    %% Inheritance
     User <|-- Member
     User <|-- Trainer
     User <|-- Admin
 
+    %% Payment implementation and decorators
     PaymentProcess <|.. Payment
-    Member "1" --> "1" MembershipPlan : subscribes to
-    Payment --> Member : paid by
-    Payment --> MembershipPlan : for
-    Session --> Trainer : handled by
-    Session "1" --> "0..*" Member : enrolls
-    Member "1" --> "0..*" Session : books
-    Attendance --> Member : records
-    Attendance --> Session : for
+    PaymentProcess <|.. PaymentDecorator
+    PaymentDecorator <|-- ReceiptAuditDecorator
+    PaymentDecorator o--> PaymentProcess : wraps
 
+    %% Member and membership plan
+    Member "0..*" --> "1" MembershipPlan : subscribes to
+
+    %% Payment associations
+    Payment "*" --> "1" Member : paid by
+    Payment "*" --> "1" MembershipPlan : for
+
+    %% Session associations
+    Session "*" --> "1" Trainer : handled by
+    Session "0..*" --> "0..*" Member : enrolls
+    Member "1" --> "0..*" Session : books
+
+    %% Attendance associations
+    Attendance "*" --> "1" Member : records
+    Attendance "*" --> "1" Session : for
+
+    %% Manager aggregation
     GymSystemManager "1" o-- "0..*" User : manages
     GymSystemManager "1" o-- "0..*" MembershipPlan : manages
     GymSystemManager "1" o-- "0..*" Session : manages
     GymSystemManager "1" o-- "0..*" Payment : manages
     GymSystemManager "1" o-- "0..*" Attendance : manages
+
+    %% Persistence dependency
     GymSystemManager ..> FileStorageService : persists via
+
+    %% Exception dependencies
     GymSystemManager ..> DuplicateUserException : throws
     GymSystemManager ..> InvalidLoginException : throws
+    GymSystemManager ..> InvalidPaymentException : throws
+    GymSystemManager ..> SessionFullException : throws
 ```
 
 ### 2.2 Relationship Summary
@@ -371,7 +394,6 @@ classDiagram
 | Aggregation / Registry | Singleton manager | `GymSystemManager` → all models | One central object owns the in-memory collections and persists them to CSV. |
 | Dependency | Persistence | `GymSystemManager` → `FileStorageService` | The manager delegates every read/write of data/*.csv to the static utility class. |
 
----
 
 ## 3. Additional Technical Implementation
 
