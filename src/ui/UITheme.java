@@ -51,14 +51,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 // Shared UI theme and reusable components for the Hussle Fitness Gym Membership System
 public final class UITheme {
-    // Legacy / Dashboard Light Palette (preserved for existing forms)
-    public static final Color BG_GRAY = new Color(241, 245, 249);
+    // Shared Accent & Input Palette
     public static final Color CARD_BORDER = new Color(203, 213, 225);
-    public static final Color GRID_LINE = new Color(226, 232, 240);
     public static final Color TEXT_DARK = new Color(15, 23, 42);
-    public static final Color TEXT_MUTED = new Color(100, 116, 139);
     public static final Color PRIMARY_BLUE = new Color(37, 99, 235);
-    public static final Color DANGER_RED = new Color(220, 38, 38);
 
     // Hussle Fitness Dark Athletic Palette
     public static final Color BG_NAVY = new Color(0x0A0E17);
@@ -657,34 +653,6 @@ public final class UITheme {
         return DarkDialog.showInput(parent, message, initialValue);
     }
 
-    // -------------------------------------------------------------------------
-    // Legacy Light-Theme Styling Methods (Preserved for Existing Forms)
-    // -------------------------------------------------------------------------
-
-    public static void styleCard(JPanel panel, int padV, int padH) {
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(new CompoundBorder(
-                new LineBorder(CARD_BORDER, 1, true),
-                new EmptyBorder(padV, padH, padV, padH)
-        ));
-    }
-
-    public static void stylePrimaryButton(JButton btn) {
-        styleButton(btn, PRIMARY_BLUE, Color.WHITE, false);
-    }
-
-    public static void styleSecondaryButton(JButton btn) {
-        styleButton(btn, Color.WHITE, TEXT_DARK, true);
-        btn.setBorder(new CompoundBorder(
-                new LineBorder(CARD_BORDER, 1),
-                new EmptyBorder(6, 14, 6, 14)
-        ));
-    }
-
-    public static void styleDangerButton(JButton btn) {
-        styleButton(btn, DANGER_RED, Color.WHITE, false);
-    }
-
     public static void styleButton(JButton btn, Color bg, Color fg, boolean bordered) {
         btn.setFont(FONT_BOLD);
         btn.setBackground(bg);
@@ -733,7 +701,7 @@ public final class UITheme {
         }
         field.putClientProperty(PASSWORD_ENHANCED_KEY, Boolean.TRUE);
 
-        PasswordPeekState state = installPasswordPeek(field, TEXT_MUTED, PRIMARY_BLUE, 2);
+        PasswordPeekState state = installPasswordPeek(field, TEXT_SLATE, PRIMARY_BLUE, 2);
         field.setFont(FONT_BODY);
         field.setBackground(Color.WHITE);
         field.setForeground(TEXT_DARK);
@@ -838,30 +806,6 @@ public final class UITheme {
         });
 
         return btn;
-    }
-
-    public static void styleTable(JTable table) {
-        table.setFont(FONT_BODY);
-        table.setForeground(TEXT_DARK);
-        table.setBackground(Color.WHITE);
-        table.setRowHeight(28);
-        table.setGridColor(GRID_LINE);
-        table.setSelectionBackground(new Color(219, 234, 254));
-        table.setSelectionForeground(TEXT_DARK);
-        table.setShowVerticalLines(false);
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-
-        JTableHeader header = table.getTableHeader();
-        header.setFont(FONT_BOLD);
-        header.setBackground(BG_GRAY);
-        header.setForeground(TEXT_DARK);
-        header.setReorderingAllowed(false);
-    }
-
-    public static void styleTabbedPane(JTabbedPane tabs) {
-        tabs.setFont(FONT_BOLD);
-        tabs.setBackground(Color.WHITE);
-        tabs.setForeground(TEXT_DARK);
     }
 
     // -------------------------------------------------------------------------

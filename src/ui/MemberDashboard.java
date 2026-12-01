@@ -23,7 +23,6 @@ public class MemberDashboard extends JFrame {
     private JLabel lblHeroSubheadline;
 
     private JLabel lblDashboardTitle;
-    private JLabel lblPlanInfo = new JLabel();
     private JPanel welcomeCardPanel;
     private JLabel lblWelcomeBody;
     private JPanel cardCurrentPlan;
@@ -186,15 +185,12 @@ public class MemberDashboard extends JFrame {
             lblExpiryValue.setText(expiryText);
             lblStatusValue.setText(statusText);
             lblStatusValue.setIcon(new UITheme.StatusDotIcon(resolveStatusColor(statusText), 14));
-
-            lblPlanInfo.setText("Current Plan: " + planName + "   |   Expiry Date: " + expiryText + "   |   Status: " + statusText);
         } else {
             lblDashboardTitle.setText("Member Portal - Guest Member");
             lblPlanValue.setText("No Active Plan");
             lblExpiryValue.setText("N/A");
             lblStatusValue.setText("Preview Mode");
             lblStatusValue.setIcon(new UITheme.StatusDotIcon(UITheme.STATUS_AMBER, 14));
-            lblPlanInfo.setText("Preview Mode");
         }
     }
 

@@ -61,16 +61,6 @@ public class Member extends User{
     }
     public void setExpiryDate(LocalDate expiryDate) { this.expiryDate = expiryDate;}
 
-
-
-
-
-    public void bookSession(Session session) {
-        if (!"Active".equalsIgnoreCase(status)) {
-            throw new IllegalStateException("Cannot book session: membership is " + status);
-        }
-        bookedSessions.add(session);
-    }
     public void renewPlan(MembershipPlan newPlan) {
         this.membershipPlan = newPlan;
         LocalDate baseDate = (expiryDate != null && expiryDate.isAfter(LocalDate.now()))

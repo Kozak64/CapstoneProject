@@ -56,10 +56,6 @@ public class Session {
         this.status = "Cancelled";
     }
 
-    public Attendance markAttendance(Member member, boolean present) {
-        return new Attendance(0, member, this, present);
-    }
-
     @Override
     public String toString() {
         return type + " (" + enrolledMembers.size() + "/" + maxCapacity + ") - " + sessionDate;

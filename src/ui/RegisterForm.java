@@ -1,9 +1,6 @@
 package ui;
 
 import javax.swing.*;
-import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 import services.GymSystemManager;
 import exceptions.DuplicateUserException;
@@ -23,8 +20,6 @@ public class RegisterForm extends JFrame {
     private JLabel confirmLabel;
     private JTextField emailTextField;
     private JPasswordField confirmTextField;
-    private JLabel CustomIDLabel;
-    private JTextField CustomIDTF;
     private JLabel logoLabel;
     private JLabel brandLabel;
     private JLabel footerLabel;
@@ -38,9 +33,6 @@ public class RegisterForm extends JFrame {
         setContentPane(RegisterPanel);
         UITheme.configureWindow(this, "Hussle Fitness - Gym Membership System (Register)");
         getRootPane().setDefaultButton(registerButton);
-
-        if (CustomIDLabel != null) CustomIDLabel.setVisible(false);
-        if (CustomIDTF != null) CustomIDTF.setVisible(false);
 
         if (passwordErrorLabel != null) {
             passwordErrorLabel.setForeground(UITheme.STATUS_RED_TEXT);
@@ -83,7 +75,6 @@ public class RegisterForm extends JFrame {
                 new UITheme.MailIcon(UITheme.ELECTRIC_BLUE_LIGHT),
                 38
         );
-        CustomIDTF = new UITheme.DarkTextField("xx-xxxx-xxx", 38);
         passwordTextField = new UITheme.DarkPasswordField("Enter password", 38);
         confirmTextField = new UITheme.DarkPasswordField("Confirm password", 38);
         registerButton = new UITheme.GradientButton("Create Account", UITheme.PRIMARY_BLUE, UITheme.PRIMARY_BLUE);

@@ -36,19 +36,6 @@ public class Trainer extends User{
         this.schedule = schedule;
     }
 
-    public void viewSessions() {
-        System.out.println("models.Trainer " + trainerID + " is viewing upcoming sessions...");
-    }
-
-    public void updateSessions() {
-        System.out.println("models.Trainer " + trainerID + " is updating their session schedule...");
-    }
-
-    public void markAttendance(
-            Member member) {
-        System.out.println("models.Trainer " + trainerID + " is marking attendance for member...");
-    }
-
     @Override
     public String getDashBoardTitle() {
         return "Trainer Portal - "+getName()+" ("+specialization+")";
