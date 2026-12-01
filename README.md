@@ -25,28 +25,31 @@
 
 The **Gym Membership System** is a Java-based desktop application featuring a Graphical User Interface (GUI) built to automate and streamline gym operations. Through this application, gym members can register for membership plans, book training sessions, and process payments, while trainers can manage their schedules and track attendance. Administrators have full oversight to manage users, membership plans, payments, and system reports.
 
-The system is designed around the four core pillars of Object-Oriented Programming (OOP), supplemented by exception handling, file handling, and interactive GUI components.
+The system is designed around the four core pillars of Object-Oriented Programming (OOP), supplemented by exception handling, CSV file persistence, and interactive GUI components ("Hussle Fitness" dark-athletic theme).
 
-### Implementation Status (as of the current commit)
+### Implementation Status
 
 | Module | Status |
 |---|---|
 | `models` package - `User`, `Member`, `Trainer`, `Admin`, `MembershipPlan`, `PaymentProcess`, `Payment`, `Session`, `Attendance` |  Implemented |
-| `ui.LoginForm` (+ `LoginForm.form`) |  Implemented |
-| `models.GymSystemManager` (Singleton + CSV persistence) |  Implemented |
-| `ui.RegisterForm`, `ui.MemberDashboard`, `ui.TrainerDashboard`, `ui.AdminDashboard` |  Implemented |
+| `services.GymSystemManager` (Singleton data registry) |	Implemented |
+| `services.FileStorageService` (CSV persistence — data/*.csv) | Implemented |
+| exceptions package — `DuplicateUserException`, `InvalidLoginException`, `InvalidPaymentException`, `SessionFullException`	| Implemented |
+| `ui.LoginForm`, `ui.RegisterForm`	| Implemented |
+| `ui.MemberDashboard`, `ui.TrainerDashboard`, `ui.AdminDashboard` | Implemented |
+| `ui.UITheme` + `ui.DarkDialog` (shared dark theme & styled dialogs) | Implemented |
 
 ---
 
 ## Table of Contents
 
-1. [The Four Pillars of OOP](#1-the-four-pillars-of-oop)
-2. [Core System Classes & Relationships](#2-core-system-classes--relationships)
-3. [Additional Technical Implementation](#3-additional-technical-implementation)
-4. [Design Patterns](#4-design-patterns)
-5. [How to Run](#5-how-to-run)
-6. [Demo Login Credentials](#6-demo-login-credentials)
-7. [Project Structure](#7-project-structure)
+1. [The Four Pillars of OOP]
+2. [Core System Classes & Relationships]
+3. [Additional Technical Implementation]
+4. [Design Patterns]
+5. [How to Run]
+6. [Demo Login Credentials]
+7. [Project Structure]
 
 ---
 
@@ -58,10 +61,10 @@ Abstraction hides implementation detail and exposes only the behavior each part 
 
 | Where | Evidence in code |
 |---|---|
-| `models.User` | Declared as `public abstract class User`. It defines the shared identity of every account (`userID`, `name`, `email`, `password`, `role`) plus the contract `public abstract String getDashBoardTitle();` - every subclass **must** supply its own dashboard title, so no code in the system ever has to guess what a `User` is. |
-| `models.PaymentProcess` | `public interface PaymentProcess { void processPayment() throws Exception; }`. `models.Payment implements PaymentProcess`, so the rest of the system can trigger `processPayment()` on any payment object without knowing how the payment is settled (cash, card, e-wallet). |
+| `models.User` | Declared as public abstract class User. It defines the shared identity of every account (userID, name, email, password, role) plus the contract public abstract String `getDashBoardTitle()`; — every subclass **must** supply its own dashboard title. |
+| `models.PaymentProcess` | `public interface PaymentProcess { void processPayment() throws Exception; }`. `models.Payment implements PaymentProcess`, so the rest of the system can trigger `processPayment()` on any payment object without knowing how the payment is settled (Cash, GCash, Credit/Debit Card). |
 
-**Effect:** `MemberDashboard`, `TrainerDashboard`, and `AdminDashboard` call `user.getDashBoardTitle()` without knowing which concrete subclass they received, and any class can call `processPayment()` on a `PaymentProcess` reference.
+**Effect:** `MemberDashboard`, `TrainerDashboard`, and `AdminDashboard` call `user.getDashBoardTitle()` without knowing which concrete subclass they received, and the manager calls `payment.processPayment()` through the interface reference.
 
 ---
 
@@ -97,9 +100,9 @@ All fields in every model class are **`private`**, and every write goes through 
 | `User` | `userID`, `name`, `email`, `password`, `role` | `setUserID()` enforces the `XX-XXXX-XXX` format via `matches("\\d{2}-\\d{4}-\\d{3}")`; `setName()` rejects empty names; `setEmail()` requires `@`; `setPassword()` requires at least 4 characters. |
 | `MembershipPlan` | `planID`, `planName`, `price`, `durationMonths`, `description` | `setPrice()` throws if the price is negative; `setDurationMonths()` throws if the duration is 0 or below. |
 | `Payment` | `paymentID`, `member`, `plan`, `amount`, `paymentDate`, `method`, `status` | `setAmount()` throws if the amount is `<= 0`. |
-| `Member` | `membershipNumber`, `membershipPlan`, `joinDate`, `expiryDate`, `status`, `bookedSessions` | `bookSession()` throws `IllegalStateException` when the account is not `"Active"`; `renewPlan()` recalculates `expiryDate` from the later of today or the current expiry. |
+| `Member` | `membershipNumber`, `membershipPlan`, `joinDate`, `expiryDate`, `status`, `bookedSessions` | `bookSession()` throws `IllegalStateException` when the account is not "Active"; `renewPlan()` recalculates expiryDate from the later of today or the current expiry and reactivates the membership. |
 | `Session` | `sessionID`, `trainer`, `enrolledMembers`, `sessionDate`, `type`, `maxCapacity`, `status` | `book()` throws if the session is `"Cancelled"` or already at `maxCapacity`. |
-| `Attendance` | `attendanceID`, `member`, `session`, `checkInTime`, `present` | `setPresent()` is the only mutator; the timestamp is captured internally at construction. |
+| `Attendance` | `attendanceID`, `member`, `session`, `checkInTime`, `present` | `setPresent()` / `setCheckInTime()` are the only mutators; the timestamp is captured internally at construction. |
 
 Because the fields are private, an object can never be placed in an invalid state from the outside, e.g. `new MembershipPlan(1, "Gold", -500, 0, "...")` fails immediately instead of corrupting the plan list.
 
@@ -262,7 +265,7 @@ classDiagram
         -List~Payment~ payments
         -List~Attendance~ attendanceRecords
         +getInstance()$ GymSystemManager
-        +registerMamber(String, String, String) Mamber
+        +registerMember(String, String, String) Member
         +authenticate(String, String) User
         +generateUserID() String
         +bookSession(Member, int) void
@@ -282,30 +285,27 @@ classDiagram
         +getTotalCompletedRevenue() double
     }
 
-    class FileStorageServise {
+    class FileStorageService {
         <<utility>>
-        -File DATA_DIR&
-        +savePlans(List~MemberShipPlan~)$ void
-        +loadPlans()$ List~MemberShipPlan~
+        -File DATA_DIR$
+        +savePlans(List~MembershipPlan~)$ void
+        +loadPlans()$ List~MembershipPlan~
         +saveUsers(List~User~)$ void
-        +loadUsers(List~MemberShipPlan~)$ List~User~
+        +loadUsers(List~MembershipPlan~)$ List~User~
         +saveSessions(...)$ void
-        +save Payment(...)$ void
-        +saveAttendance(...)% void
+        +savePayments(...)$ void
+        +saveAttendance(...)$ void
     }
 
     class DuplicateUserException {
         <<checked>>
     }
-
     class InvalidLoginException {
         <<checked>>
     }
-
     class InvalidPaymentException {
         <<checked>>
     }
-
     class SessionFullException {
         <<checked>>
     }
@@ -329,6 +329,9 @@ classDiagram
     GymSystemManager "1" o-- "0..*" Session : manages
     GymSystemManager "1" o-- "0..*" Payment : manages
     GymSystemManager "1" o-- "0..*" Attendance : manages
+    GymSystemManager ..> FileStorageService : persists via
+    GymSystemManager ..> DuplicateUserException : throws
+    GymSystemManager ..> InvalidLoginException : throws
 ```
 
 ### 2.2 Relationship Summary
@@ -376,12 +379,6 @@ public void setUserID(String userID) {
     this.userID = userID.trim();
 }
 
-// MembershipPlan.java
-public void setPrice(double price) {
-    if (price < 0) throw new IllegalArgumentException("Plan price cannot be negative.");
-    this.price = price;
-}
-
 // Member.java - business rule, not a format problem
 public void bookSession(Session session) {
     if (!"Active".equalsIgnoreCase(status)) {
@@ -393,28 +390,29 @@ public void bookSession(Session session) {
 // Session.java - capacity rule
 public void book(Member member) {
     if ("Cancelled".equalsIgnoreCase(status)) throw new IllegalStateException("Cannot book a cancelled session.");
-    if (enrolledMembers.size() >= maxCapacity)  throw new IllegalStateException("Session is already full.");
+    if (enrolledMembers.size() >= maxCapacity) throw new IllegalStateException("Session is already full.");
     ...
 }
 
 // Payment.java - settlement rule (implements PaymentProcess)
 @Override
-public void processpayment() {
+public void processPayment() {
     if (plan != null && amount < plan.getPrice()) {
-        this.status = "failed";
+        this.status = "Failed";
         throw new IllegalArgumentException("Insufficient payment for plan: " + plan.getPlanName());
     }
     this.status = "Completed";
-    if (member != null && plan != null) member.renewPlan(plan); // activates/ extends membership
+    if (member != null && plan != null) member.renewPlan(plan);   // activates / extends membership
 }
 ```
 
-**3) GUI-level catching and user feedback.** Actions are wrapped in `try-catch`, and the message is shown back to the user through the shared dialog helper instead of crashing the window:
+**3) GUI-level catching and user feedback.** Actions are wrapped in `try-catch`, and the message is shown back to the user through the shared `UITheme` dialog helpers (styled by DarkDialog) instead of crashing the window:
 
 ```java
 // LoginForm.java
 try {
-    user matchedUser = manager.authenticate(userID, password); // ... route to the matching dashboard
+    User matchedUser = manager.authenticate(userID, password);
+    // ... route to the matching dashboard
 } catch (InvalidLoginException ex) {
     UITheme.showMessageDialog(this, ex.getMessage(), "Login Failed", JOptionPane.ERROR_MESSAGE);
     passwordField1.setText("");
@@ -424,16 +422,16 @@ try {
 try {
     Member newMember = manager.registerMember(name, email, password);
     ...
-} catch (DuplicateUserException | IlligalArgumentMember ex) {
-     UITheme.showMessageDialog(this, ex.getMessage(), "registration Failed", JOptionPane.ERROR_MESSAGE);
+} catch (DuplicateUserException | IllegalArgumentException ex) {
+    UITheme.showMessageDialog(this, ex.getMessage(), "Registration Failed", JOptionPane.ERROR_MESSAGE);
+}
 ```
 
-`LoginForm` already reports problems without exceptions crossing the UI boundary:
+`LoginForm` also validates input format before the exception layer is ever reached:
 
 ```java
 if (!userID.matches("\\d{2}-\\d{4}-\\d{3}")) {
-    JOptionPane.showMessageDialog(this,
-        "Invalid User ID format. Use XX-XXXX-XXX (e.g., 25-1824-135).",
+    UITheme.showMessageDialog(this, "Invalid User ID format. Use XX-XXXX-XXX.",
         "Invalid Format", JOptionPane.WARNING_MESSAGE);
     return;
 }
@@ -441,10 +439,7 @@ if (!userID.matches("\\d{2}-\\d{4}-\\d{3}")) {
 
 ### 3.2 File Handling (CSV Persistence)
 
-*(Persistence layer is planned - the CSV schema below is the specification the file-handling methods will implement.)*
-
-All records are persisted as plain **CSV text files** inside the `data/` folder, written and read by `services.FileStorageService` using `BufferedReader` / `BufferedWriter` (`java.io` + `java.nio`).
-No external database is required, so the project runs offline on any machine with a JDK. the data/ directory is created automatically (DATA_DIR.mkdirs() in a static initializer).
+All records are persisted as plain **CSV text files** inside the data/ folder, written and read by `services.FileStorageService` using BufferedReader / BufferedWriter (`java.io` + `java.nio`). No external database is required, so the project runs offline on any machine with a JDK. The data/ directory is created automatically (`DATA_DIR.mkdirs()` in a static initializer).
 
 ```
 data/
@@ -459,11 +454,20 @@ data/
 
 | File | Header (row 1) | Sample row |
 |---|---|---|
-| `users.csv` | `userID,name,email,password,role` | `25-1824-135,System Admin,admin@gym.com,admin123,Admin` |
-| `plans.csv` | `planID,planName,price,durationMonths,description` | `1,Gold,1500.00,1,Full gym + classes` |
-| `sessions.csv` | `sessionID,trainerID,type,sessionDate,maxCapacity,status,enrolledUserIDs` | `301,201,Strength,2026-11-22T08:00,10,Scheduled,25-1231-124;25-1232-118` |
-| `payments.csv` | `paymentID,userID,planID,amount,paymentDate,method,status` | `5001,25-1231-124,1,1500.00,2026-11-20,Cash,Completed` |
-| `attendance.csv` | `attendanceID,userID,sessionID,checkInTime,present` | `701,25-1231-124,301,2026-11-22T08:12,true` |
+| `users.csv` | `	role,userID,name,email,password,extra1,extra2,extra3` | `Member,25-1001-100,Juan Dela Cruz,juan@gym.com,pass1234,1001,1,2026-11-22, 2026-12-22, Active` |
+| `plans.csv` | `planID,planName,price,durationMonths,description` | `1,Monthly Basic,1200.0,1,Gym floor access` |
+| `sessions.csv` | `sessionID,trainerID,type,sessionDate,maxCapacity,status,enrolledUserIDs` | `101,25-1231-123,2026-11-23T09:00,Strength & Conditioning,15,Scheduled,25-1001-100;26-1233-830` |
+| `payments.csv` | `paymentID,userID,planID,amount,paymentDate,method,status` | `501,25-1001-100,1,1200.0,2026-11-22,GCash,Completed` |
+| `attendance.csv` | `attendanceID,userID,sessionID,checkInTime,present` | `1,25-1001-100,101,2026-11-22T01:28:18,true` |
+
+**Design notes**
+
+- A **single** `users.csv` stores all three roles. The role column drives reconstruction, and the `extra1–extra3` columns carry role-specific data: `Admin` → `adminID`; `Trainer` → `trainerID`, specialization, schedule; `Member` → `membershipNumber`, `planID`, and a join|expiry|status triple. This avoids three parallel files that could drift out of sync.
+- Dates use `LocalDate.toString()` (yyyy-MM-dd); timestamps use `LocalDateTime.toString()` (yyyy-MM-ddTHH:mm), so both parse back with `LocalDate.parse()` / `LocalDateTime.parse()`.
+- Multi-value cells (`enrolledMemberIDs`, the member date triple) are joined with ; or | to stay inside one `CSV` field.
+- On startup the manager's `loadAllData()` reads the files into the in-memory lists, then syncCounters() scans every loaded record so generated IDs (membership numbers, session/payment/attendance IDs, user-ID sequence) never collide with persisted data. If both plans.csv and `users.csv` are empty, seedDefaultData() populates the demo data below and saves it.
+- Reading is defensive: a missing file is treated as an empty list and malformed rows are skipped with a console warning (warnSkipped) instead of stopping the program.
+- Every mutation (register, book, cancel, pay, mark attendance, add/remove members, trainers, plans) immediately rewrites the affected CSV, so no change is ever lost on close.
 
 ### 3.3 GUI Screens
 
@@ -471,41 +475,38 @@ The GUI is built with **Java Swing**, designed in the IntelliJ GUI Designer (`.f
 
 | Screen | Class | Purpose |
 |---|---|---|
-| **Login** | `ui.LoginForm` | `JTextField` for User ID, `JPasswordField` for password, `Login` / `Register` buttons. Validates the `XX-XXXX-XXX` format, checks credentials through `User.login()`, clears the password on failure, then opens the matching dashboard. |
-| **Register** | `ui.RegisterForm` | Registers a new Member (Name, User ID, Email, Password, choose a `MembershipPlan`), processes the initial payment, writes to file, and returns to `LoginForm`. |
-| **Member Dashboard** | `ui.MemberDashboard` | Displays `member.getDashBoardTitle()`, current plan & expiry date, and buttons/tabs to Book Session, Renew Plan / Pay, View Attendance, and Logout. |
-| **Trainer Dashboard** | `ui.TrainerDashboard` | Displays `trainer.getDashBoardTitle()`, specialization & schedule, the list of sessions, and a button to Mark Member Attendance (saves to file) + Logout. |
-| **Admin Dashboard** | `ui.AdminDashboard` | Displays `admin.getDashBoardTitle()` with tabbed tables to Manage Members, Manage Trainers, Manage Plans, View Payments, and Generate Summary Report + Logout. |
+| **Login** | `ui.LoginForm` | JTextField for User ID, JPasswordField for password, LOG IN → and CREATE NEW ACCOUNT buttons. Validates the XX-XXXX-XXX format, authenticates through GymSystemManager.authenticate(), clears the password on failure, then opens the matching dashboard (Member/Trainer/Admin). |
+| **Register** | `ui.RegisterForm` | Self-service Member sign-up (Full Name, Email, Password, Confirm Password). Validates name length, email format, password length and match, then calls manager.registerMember() which auto-generates a User ID in the YY-SSSS-RRR format. The generated ID is shown in a confirmation dialog for the member to save. |
+| **Member Dashboard** | `ui.MemberDashboard` | member.getDashBoardTitle() header plus stat cards for Current Plan, Expiry Date, and Status. Tabs: Book Session (table of sessions with Book / Cancel buttons), Renew Plan (plan combo box, payment method, price card, "Process Payment / Renew" button), Attendance (personal attendance table), and Logout. |
+| **Trainer Dashboard** | `ui.TrainerDashboard` | trainer.getDashBoardTitle() header with trainer ID, specialization and schedule. Sessions table filtered by a session combo box; buttons to Update Schedule (yyyy-MM-dd HH:mm), Cancel Session, and Mark Present / Mark Absent for the selected enrolled member (saved to attendance.csv). |
+| **Admin Dashboard** | `ui.AdminDashboard` | admin.getDashBoardTitle() header with live subtitle (member / trainer counts, total completed revenue). Tabs: Manage Members (Add, Remove, Toggle Active/Inactive), Manage Trainers (Add, Remove, Edit Schedule, Create Session), Membership Plans (Add, Edit Price, Delete), Payments & Reports (payments table, revenue summary, Generate Summary Report). |
 
-**Shared dialog helpers** keep the screens consistent:
+**Business flow behind the screens**
 
-- `showMessageDialog(...)` - registration success, payment receipt, booking confirmation, and caught error messages.
-- `showConfirmDialog(...)` - confirm Logout, confirm Cancel Session, confirm Delete Member/Plan.
-- `showInputDialog(...)` *(optional)* - quick input for payment amount or adding a plan/session.
+1. RegisterForm → `GymSystemManager.registerMember()` creates a Member with status Inactive and no plan and assigns a generated User ID.
+2. Logging in with an Inactive account works, but booking a session is blocked by `Member.bookSession()` until a plan is purchased.
+3. MemberDashboard "Process Payment / Renew" → `GymSystemManager.processPayment()` creates a Payment, calls `payment.processPayment()` (which verifies the amount covers the plan price), and on success `member.renewPlan()` sets the plan, extends expiryDate from the later of today or the current expiry, and flips the status to Active.
+4. Booking → `Session.book()` enforces the capacity and cancelled-session rules; trainers then mark attendance; admins oversee everything and edit the catalog.
+
+**Shared dialog helpers** keep the screens consistent: `UITheme.showMessageDialog(...)` for confirmations and caught errors, `UITheme.showConfirmDialog(...)` for Logout / Cancel Session / Remove Member / Remove Trainer / Delete Plan, and `UITheme.showInputDialog(...)` for quick inputs (new schedule date, member/trainer fields, plan price).
 
 ### 3.4 Design Pattern - Singleton
-
-*(Planned module - the class below is the agreed design.)*
 
 `GymSystemManager` uses the **Singleton** pattern so that exactly one object owns the application data; every screen reads and writes the same lists instead of passing collections around.
 
 ```java
 public class GymSystemManager {
-    private static GymSystemManager instance;      // single shared instance
 
-    private GymSystemManager() {                   // private constructor
-        users = new ArrayList<>();
-        plans = new ArrayList<>();
-        sessions = new ArrayList<>();
-        payments = new ArrayList<>();
-        attendanceRecords = new ArrayList<>();
+    private static final GymSystemManager instance = new GymSystemManager();  // single shared instance
+
+    private GymSystemManager() {          // private constructor
+        loadAllData();                    // loads CSVs or seeds demo data
     }
 
-    public static GymSystemManager getInstance() { // global access point
-        if (instance == null) instance = new GymSystemManager();
+    public static GymSystemManager getInstance() {   // global access point
         return instance;
     }
-    // ... loadAll(), saveAll(), registerMember(), bookSession(), recordPayment() ...
+    // ... registerMember(), authenticate(), bookSession(), processPayment(), markAttendance(), ...
 }
 ```
 
@@ -523,43 +524,45 @@ public class GymSystemManager {
 
 ### Option A - IntelliJ IDEA
 
-1. `File → Open` and select the project folder.
-2. Make sure the `src` folder is marked as **Sources Root** and the package layout is preserved (`models/`, `ui/`).
-3. Keep each `.form` file **beside** its `.java` class (`ui/LoginForm.form` next to `ui/LoginForm.java`) so the GUI Designer can regenerate the `$$$setupUI$$$` code.
-4. Right-click `ui/LoginForm` → **Run 'LoginForm.main()'**.
+1. File → Open and select the project folder.
+2. Make sure the `src` folder is marked as **Sources Root** and the package layout is preserved (`models/`, `services/`, `exceptions/`, `ui/`).
+3. Keep each .form file **beside** its .java class (e.g. `ui/LoginForm.form` next to `ui/LoginForm.java`) so the GUI Designer can regenerate the $$$setupUI$$$ code.
+4. Run **ui.LoginForm** (via the editor gutter or a temporary run configuration) to start the full application. `ui.AdminDashboard`, `ui.MemberDashboard`, and `ui.TrainerDashboard` each also have a `main()` for standalone preview of a single screen.
 
 ### Option B - Command line
 
 ```bash
 # from the project root
 javac -d out $(find src -name "*.java")
-java -cp out ui.LoginForm
+
+# the dashboards expose main() entry points (open in preview mode)
+java -cp out ui.AdminDashboard
+java -cp out ui.TrainerDashboard
+java -cp out ui.MemberDashboard
 ```
 
-> **Note:** the `data/` folder must exist in the working directory before the first run (or `GymSystemManager` will create it on startup).
-
+> **Note:** ui.LoginForm has no main() of its own — launch the full login flow from IntelliJ (Option A), or add a one-line main to LoginForm if CLI-first launch is needed. First run auto-creates the data/ folder and seeds demo data, so no manual setup is required.
 ### First-run checklist
 
 1. Launch the app → the **Login** window appears.
-2. Log in as **Admin** to verify member/trainer/plan tables, then generate a summary report.
-3. Log out, log in as **Trainer**, and mark attendance for a session.
-4. Log out, log in as **Member**, book a session, then renew the plan and confirm the new expiry date.
-5. Close and relaunch to confirm the CSV files were written and reloaded correctly.
+2. Log in as **Admin** (00-1111-222 / admin123) to verify member/trainer/plan tables, then generate a summary report.
+3.Log out, log in as **Trainer** (25-1231-123 / train123), and mark attendance for a session.
+4. Register a **new member** through **CREATE NEW ACCOUNT**, note the generated User ID, log in, buy a plan from **Renew Plan**, then book a session.
+5. Close and relaunch to confirm the CSV files were written and reloaded correctly (IDs continue from where they left off).
 
 ---
 
 ## 5. Demo Login Credentials
 
-Seeded automatically by `GymSystemManager.seedDefaultData()` on the first run (and kept in `data/users.csv`):
+Seeded automatically by GymSystemManager.seedDefaultData() on the first run (and kept in data/users.csv), so the professor can test every screen immediately without registering:
 
 | Role | User ID | Password | Loaded record |
 |---|---|---|---|
-| **Admin** | `25-1824-135` | `admin123` | System Admin (adminID `101`) |
-| **Trainer** | `25-1231-123` | `train123` | Coach Alex - Strength, MWF 8AM-5PM (trainerID `201`) |
-| **Member** | `25-1231-124` | `mem123` | Juan Dela Cruz, #1001, Gold plan (₱1,500 / 1 month), Active |
+| **Admin** | `25-1824-135` | `admin123` | System Admin (adminID 101), admin@gym.com |
+| **Trainer** | `25-1231-123` | `train123` | Coach Alex — Strength & Conditioning, MWF 8AM-5PM (trainerID 201) |
+| **Member** | `25-1231-124` | `mem123` | Juan Dela Cruz, membership #1001, Monthly Basic (₱1,200 / 1 month), Active |
 
-
-**User ID format is enforced: `XX-XXXX-XXX` (e.g. 25-1824-135). Any other format is rejected on the login screen and by `User.setUserID()`. Passwords must be at least 4 characters. Self-registered members receive an auto-generated ID (YY-SSSS-RRR — year, sequence, random digits) shown once at the end of registration.
+**User ID format is enforced**: XX-XXXX-XXX (e.g. 25-1824-135). Any other format is rejected on the login screen and by `User.setUserID()`. Passwords must be at least 4 characters. Self-registered members receive an auto-generated ID (YY-SSSS-RRR — year, sequence, random digits) shown once at the end of registration.
 
 ---
 
