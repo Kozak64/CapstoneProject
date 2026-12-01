@@ -1,10 +1,17 @@
 <div align="center">
 
-# "Hussle Fitness" Gym Membership System
-**Cebu Institute of Technology – University**
+# Hussle Fitness — Gym Membership System
 
-**CSIT227 | Object-Oriented Programming | Capstone Project**
+*A role-based Java desktop platform for gym membership management, session scheduling, attendance tracking, and payment processing.*
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-17%2B-0A84FF?style=flat-square&logo=openjdk&logoColor=white" alt="Java 17+" />
+  <img src="https://img.shields.io/badge/UI-Java%20Swing-0A0E17?style=flat-square" alt="Java Swing" />
+  <img src="https://img.shields.io/badge/Course-CSIT227%20OOP-1E293B?style=flat-square" alt="CSIT227 OOP" />
+</p>
+
+**Cebu Institute of Technology – University**  
+**CSIT227 | Object-Oriented Programming | Capstone Project**  
 **BSCS-2 (Group C)**
 
 </div>
@@ -13,7 +20,7 @@
 
 ## Group Members
 
-- **Ecarms, Kirsten Van B.**
+- **Ecarma, Kirsten Van B.**
 - **Gabito, Khian F.**
 - **Palang, Javen Shane C.**
 - **Villarba, Neil Allen A.**
@@ -23,7 +30,7 @@
 
 ## Project Overview
 
-The **Gym Membership System** is a Java-based desktop application featuring a Graphical User Interface (GUI) built to automate and streamline gym operations. Through this application, gym members can register for membership plans, book training sessions, and process payments, while trainers can manage their schedules and track attendance. Administrators have full oversight to manage users, membership plans, payments, and system reports.
+**Hussle Fitness** is a Java-based desktop application featuring a Graphical User Interface (GUI) built to automate and streamline gym operations. Through this application, gym members can register for membership plans, book training sessions, and process payments, while trainers can manage their schedules and track attendance. Administrators have full oversight to manage users, membership plans, payments, and system reports.
 
 The system is designed around the four core pillars of Object-Oriented Programming (OOP), supplemented by exception handling, CSV file persistence, and interactive GUI components ("Hussle Fitness" dark-athletic theme).
 
@@ -611,7 +618,7 @@ GymMembershipSystem/
 <div align="center">
 
 **CSIT227 - Object-Oriented Programming**
-**Capstone Project | BSCS-2J (Group C)**
+**Capstone Project | BSCS-2 (Group C)**
 **Cebu Institute of Technology - University**
 
 </div>
