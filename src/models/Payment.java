@@ -32,6 +32,7 @@ public class Payment implements PaymentProcess {
     public String getStatus() { return status; }
 
     public void setPaymentDate(LocalDate paymentDate) { this.paymentDate = paymentDate; }
+
     public void setStatus(String status) { this.status = status; }
 
     public void setAmount(double amount) {

@@ -1,11 +1,11 @@
 <div align="center">
 
-# Gym Membership System
+# "Hussle Fitness" Gym Membership System
 **Cebu Institute of Technology – University**
 
 **CSIT227 | Object-Oriented Programming | Capstone Project**
 
-**BSCS-2J (Group C)**
+**BSCS-2 (Group C)**
 
 </div>
 
