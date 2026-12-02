@@ -1,6 +1,6 @@
-
 import ui.LoginForm;
-import javax.swing.SwingUtilities;
+
+import javax.swing.*;
 
 //DO NOT EDIT
 public class Run {

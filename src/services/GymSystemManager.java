@@ -1,6 +1,9 @@
 package services;
 
-import exceptions.*;
+import exceptions.DuplicateUserException;
+import exceptions.InvalidLoginException;
+import exceptions.InvalidPaymentException;
+import exceptions.SessionFullException;
 import models.*;
 
 import java.time.LocalDate;
@@ -10,6 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Central Singleton + Facade coordinating users, plans, sessions, payments,
+ * attendance, and CSV persistence through {@link FileStorageService}.
+ */
 public class GymSystemManager {
 
     private static final GymSystemManager instance = new GymSystemManager();
@@ -113,6 +120,7 @@ public class GymSystemManager {
 
     // --- Authentication & Registration ---
 
+    /** Generates a unique XX-XXXX-XXX User ID using year, sequence, and random digits. */
     public String generateUserID() {
         String id;
         do {
@@ -124,6 +132,7 @@ public class GymSystemManager {
         return id;
     }
 
+    /** Registers a new inactive member with an auto-generated XX-XXXX-XXX User ID. */
     public Member registerMember(String name, String email, String password) throws DuplicateUserException {
         if (emailExists(email)) {
             throw new DuplicateUserException("Email already registered.");
@@ -137,6 +146,7 @@ public class GymSystemManager {
         return newMember;
     }
 
+    /** Authenticates a user by User ID and password, or throws {@link InvalidLoginException}. */
     public User authenticate(String userID, String password) throws InvalidLoginException {
         for (User user : users) {
             if (user.login(userID, password)) {
@@ -261,6 +271,7 @@ public class GymSystemManager {
 
     // --- Member Actions ---
 
+    /** Enrolls an active member into a scheduled session and persists the update. */
     public void bookSession(Member member, int sessionID) throws SessionFullException {
         Session session = findSessionById(sessionID);
         if (session == null) {
@@ -288,6 +299,7 @@ public class GymSystemManager {
         return processPayment(member, plan, method, plan.getPrice());
     }
 
+    /** Processes a membership payment via {@link ReceiptAuditDecorator} and saves payment/user state. */
     public Payment processPayment(Member member, MembershipPlan plan, String method, double amount)
             throws InvalidPaymentException {
         if (amount <= 0) {
@@ -295,6 +307,7 @@ public class GymSystemManager {
         }
         Payment payment = new Payment(paymentIdCounter++, member, plan, amount, method);
         PaymentProcess decoratedPayment = new ReceiptAuditDecorator(payment);
+        // Keep failed payments in payments.csv for Admin audit history before rethrowing
         try {
             decoratedPayment.processPayment();
         } catch (InvalidPaymentException ex) {

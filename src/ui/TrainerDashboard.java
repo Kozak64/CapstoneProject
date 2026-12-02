@@ -1,11 +1,13 @@
 package ui;
 
-import models.*;
+import models.Attendance;
+import models.Member;
+import models.Session;
+import models.Trainer;
 import services.GymSystemManager;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import java.awt.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -38,13 +40,13 @@ public class TrainerDashboard extends JFrame {
     private JTabbedPane tabbedPane1;
     private JPanel tabMySessions;
     private JScrollPane sessionsScrollPane;
-    private JTable Sessiontabel;
+    private JTable tblSessions;
     private JButton updateScheduleButton;
     private JButton cancelSessionButton;
     private JPanel tabMarkAttendance;
-    private JComboBox<String> cmSessionFilter;
+    private JComboBox<String> cmbSessionFilter;
     private JScrollPane attendanceScrollPane;
-    private JTable AttendanceTabel;
+    private JTable tblAttendance;
     private JButton markPresentButton;
     private JButton markAbsentButton;
     private JButton btnLogout;
@@ -160,7 +162,7 @@ public class TrainerDashboard extends JFrame {
         DashboardTitle.setForeground(UITheme.TEXT_WHITE);
 
         UITheme.styleDarkTabbedPane(tabbedPane1);
-        UITheme.styleDarkComboBox(cmSessionFilter);
+        UITheme.styleDarkComboBox(cmbSessionFilter);
     }
 
     private void populateHeader() {
@@ -199,8 +201,8 @@ public class TrainerDashboard extends JFrame {
                 return false;
             }
         };
-        Sessiontabel.setModel(sessionsModel);
-        UITheme.styleDarkTable(Sessiontabel, sessionsScrollPane, 4);
+        tblSessions.setModel(sessionsModel);
+        UITheme.styleDarkTable(tblSessions, sessionsScrollPane, 4);
 
         attendanceModel = new DefaultTableModel(
                 new Object[]{"User ID", "Member Name", "Plan", "Attendance Status"}, 0
@@ -210,18 +212,18 @@ public class TrainerDashboard extends JFrame {
                 return false;
             }
         };
-        AttendanceTabel.setModel(attendanceModel);
-        UITheme.styleDarkTable(AttendanceTabel, attendanceScrollPane, 3);
+        tblAttendance.setModel(attendanceModel);
+        UITheme.styleDarkTable(tblAttendance, attendanceScrollPane, 3);
     }
 
     private void refreshSessions() {
-        int prevFilterIdx = cmSessionFilter.getSelectedIndex();
+        int prevFilterIdx = cmbSessionFilter.getSelectedIndex();
 
         displayedSessions = manager.getSessionsForTrainer(currentTrainer);
         sessionsModel.setRowCount(0);
 
         updatingCombo = true;
-        cmSessionFilter.removeAllItems();
+        cmbSessionFilter.removeAllItems();
         for (Session s : displayedSessions) {
             String dateStr = s.getSessionDate() != null ? s.getSessionDate().format(DATE_TIME_FMT) : "";
             sessionsModel.addRow(new Object[]{
@@ -231,12 +233,12 @@ public class TrainerDashboard extends JFrame {
                     s.getEnrolledMembers().size() + " / " + s.getMaxCapacity(),
                     s.getStatus()
             });
-            cmSessionFilter.addItem("SES-" + s.getSessionID() + " - " + s.getType());
+            cmbSessionFilter.addItem("SES-" + s.getSessionID() + " - " + s.getType());
         }
-        if (prevFilterIdx >= 0 && prevFilterIdx < cmSessionFilter.getItemCount()) {
-            cmSessionFilter.setSelectedIndex(prevFilterIdx);
-        } else if (cmSessionFilter.getItemCount() > 0) {
-            cmSessionFilter.setSelectedIndex(0);
+        if (prevFilterIdx >= 0 && prevFilterIdx < cmbSessionFilter.getItemCount()) {
+            cmbSessionFilter.setSelectedIndex(prevFilterIdx);
+        } else if (cmbSessionFilter.getItemCount() > 0) {
+            cmbSessionFilter.setSelectedIndex(0);
         }
         updatingCombo = false;
 
@@ -247,7 +249,7 @@ public class TrainerDashboard extends JFrame {
         attendanceModel.setRowCount(0);
         displayedAttendanceMembers = new ArrayList<>();
 
-        int idx = cmSessionFilter.getSelectedIndex();
+        int idx = cmbSessionFilter.getSelectedIndex();
         if (idx < 0 || idx >= displayedSessions.size()) {
             return;
         }
@@ -264,7 +266,7 @@ public class TrainerDashboard extends JFrame {
     }
 
     private void setupListeners() {
-        cmSessionFilter.addActionListener(e -> {
+        cmbSessionFilter.addActionListener(e -> {
             if (!updatingCombo) {
                 refreshAttendanceTable();
             }
@@ -276,8 +278,10 @@ public class TrainerDashboard extends JFrame {
         btnLogout.addActionListener(e -> handleLogout());
     }
 
+    // --- Event Handlers ---
+
     private void handleUpdateSchedule() {
-        int row = Sessiontabel.getSelectedRow();
+        int row = tblSessions.getSelectedRow();
         if (row == -1 || row >= displayedSessions.size()) {
             UITheme.showMessageDialog(this, "Please select a session first.", "Selection Required", JOptionPane.WARNING_MESSAGE);
             return;
@@ -299,7 +303,7 @@ public class TrainerDashboard extends JFrame {
     }
 
     private void handleCancelSession() {
-        int row = Sessiontabel.getSelectedRow();
+        int row = tblSessions.getSelectedRow();
         if (row == -1 || row >= displayedSessions.size()) {
             UITheme.showMessageDialog(this, "Please select a session to cancel.", "Selection Required", JOptionPane.WARNING_MESSAGE);
             return;
@@ -313,12 +317,12 @@ public class TrainerDashboard extends JFrame {
     }
 
     private void handleMarkAttendance(boolean present) {
-        int sessionIdx = cmSessionFilter.getSelectedIndex();
+        int sessionIdx = cmbSessionFilter.getSelectedIndex();
         if (sessionIdx < 0 || sessionIdx >= displayedSessions.size()) {
             UITheme.showMessageDialog(this, "Please select a session first.", "Selection Required", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        int row = AttendanceTabel.getSelectedRow();
+        int row = tblAttendance.getSelectedRow();
         if (row == -1 || row >= displayedAttendanceMembers.size()) {
             UITheme.showMessageDialog(this, "Please select a member first.", "Selection Required", JOptionPane.WARNING_MESSAGE);
             return;

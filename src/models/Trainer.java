@@ -1,6 +1,6 @@
 package models;
 
-public class Trainer extends User{
+public class Trainer extends User {
     private int trainerID;
     private String specialization;
     private String schedule;
@@ -38,6 +38,6 @@ public class Trainer extends User{
 
     @Override
     public String getDashBoardTitle() {
-        return "Trainer Portal - "+getName()+" ("+specialization+")";
+        return "Trainer Portal - " + getName() + " (" + specialization + ")";
     }
 }

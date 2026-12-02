@@ -252,6 +252,8 @@ public class AdminDashboard extends JFrame {
         }
     }
 
+    // --- Table Refresh & Summary ---
+
     private void reloadAll() {
         loadMembers();
         loadTrainers();
@@ -418,10 +420,14 @@ public class AdminDashboard extends JFrame {
         JTextField tfCap = new JTextField("15");
 
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 6));
-        form.add(new JLabel("Trainer:")); form.add(new JLabel(trainer.getName()));
-        form.add(new JLabel("Session Type:")); form.add(tfType);
-        form.add(new JLabel("Date & Time (yyyy-MM-dd HH:mm):")); form.add(tfDate);
-        form.add(new JLabel("Max Capacity:")); form.add(tfCap);
+        form.add(new JLabel("Trainer:"));
+        form.add(new JLabel(trainer.getName()));
+        form.add(new JLabel("Session Type:"));
+        form.add(tfType);
+        form.add(new JLabel("Date & Time (yyyy-MM-dd HH:mm):"));
+        form.add(tfDate);
+        form.add(new JLabel("Max Capacity:"));
+        form.add(tfCap);
 
         int result = UITheme.showConfirmDialog(this, form, "Create Training Session",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);

@@ -14,6 +14,7 @@ public class MembershipPlan {
         setDurationMonths(durationMonths);
         this.description = description;
     }
+
     public int getPlanID() {
         return planID;
     }
@@ -33,7 +34,6 @@ public class MembershipPlan {
     public String getDescription() {
         return description;
     }
-
 
 
     public void setPlanName(String planName) {
@@ -57,6 +57,7 @@ public class MembershipPlan {
     public void setDescription(String description) {
         this.description = description;
     }
+
     @Override
     public String toString() {
         return planName + " (₱" + String.format("%.2f", price) + " / " + durationMonths + " mo)";

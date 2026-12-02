@@ -6,11 +6,7 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 import java.awt.*;
-import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
+import java.awt.event.*;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.RoundRectangle2D;
@@ -27,7 +23,8 @@ public final class DarkDialog {
     private static final Font FONT_DIALOG_INPUT = new Font("Segoe UI", Font.PLAIN, 15);
     private static final Font FONT_DIALOG_BUTTON = new Font("Segoe UI", Font.BOLD, 14);
 
-    private DarkDialog() {}
+    private DarkDialog() {
+    }
 
     public static void showMessage(Component parent, Object message, String title, int messageType) {
         JDialog dialog = createBaseDialog(parent, title != null ? title : "Notice");

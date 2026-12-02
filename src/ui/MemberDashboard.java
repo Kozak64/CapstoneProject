@@ -306,150 +306,156 @@ public class MemberDashboard extends JFrame {
         }
     }
 
+    // --- Event Handlers ---
+
     private void setupListeners() {
         cmbPlans.addActionListener(e -> updatePriceDisplay());
+        btnBookSession.addActionListener(e -> handleBookSession());
+        btnCancelSession.addActionListener(e -> handleCancelSession());
+        btnRenewPay.addActionListener(e -> handleRenewPayment());
+        btnLogout.addActionListener(e -> handleLogout());
+    }
 
-        btnBookSession.addActionListener(e -> {
-            if (currentMember == null) {
-                UITheme.showMessageDialog(this, "No member account is currently loaded.", "Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            int row = tblSessions.getSelectedRow();
-            if (row == -1 || row >= displayedSessions.size()) {
-                UITheme.showMessageDialog(
-                        this, "Please select a session from the table first.", "Selection Required", JOptionPane.WARNING_MESSAGE
-                );
-                return;
-            }
-            Session session = displayedSessions.get(row);
-            try {
-                manager.bookSession(currentMember, session.getSessionID());
-                refreshSessionsTable();
-                UITheme.showMessageDialog(
-                        this,
-                        "Session SES-" + session.getSessionID() + " booked successfully!",
-                        "Booking Confirmed",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
-            } catch (SessionFullException | IllegalStateException | IllegalArgumentException ex) {
-                UITheme.showMessageDialog(this, ex.getMessage(), "Cannot Book Session", JOptionPane.WARNING_MESSAGE);
-            }
-        });
-
-        btnCancelSession.addActionListener(e -> {
-            if (currentMember == null) {
-                UITheme.showMessageDialog(this, "No member account is currently loaded.", "Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            int row = tblSessions.getSelectedRow();
-            if (row == -1 || row >= displayedSessions.size()) {
-                UITheme.showMessageDialog(this, "Please select a booked session to cancel.", "Selection Required", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            Session session = displayedSessions.get(row);
-            if (!session.getEnrolledMembers().contains(currentMember)) {
-                UITheme.showMessageDialog(this, "You are not booked in this session.", "Not Booked", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            int confirm = UITheme.showConfirmDialog(
+    private void handleBookSession() {
+        if (currentMember == null) {
+            UITheme.showMessageDialog(this, "No member account is currently loaded.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        int row = tblSessions.getSelectedRow();
+        if (row == -1 || row >= displayedSessions.size()) {
+            UITheme.showMessageDialog(
+                    this, "Please select a session from the table first.", "Selection Required", JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+        Session session = displayedSessions.get(row);
+        try {
+            manager.bookSession(currentMember, session.getSessionID());
+            refreshSessionsTable();
+            UITheme.showMessageDialog(
                     this,
-                    "Are you sure you want to cancel session SES-" + session.getSessionID() + "?",
-                    "Confirm Cancel Session",
-                    JOptionPane.YES_NO_OPTION
+                    "Session SES-" + session.getSessionID() + " booked successfully!",
+                    "Booking Confirmed",
+                    JOptionPane.INFORMATION_MESSAGE
             );
-            if (confirm == JOptionPane.YES_OPTION) {
-                manager.cancelBooking(currentMember, session.getSessionID());
-                refreshSessionsTable();
-                UITheme.showMessageDialog(this, "Session SES-" + session.getSessionID() + " has been cancelled.", "Session Cancelled", JOptionPane.INFORMATION_MESSAGE);
-            }
-        });
+        } catch (SessionFullException | IllegalStateException | IllegalArgumentException ex) {
+            UITheme.showMessageDialog(this, ex.getMessage(), "Cannot Book Session", JOptionPane.WARNING_MESSAGE);
+        }
+    }
 
-        btnRenewPay.addActionListener(e -> {
-            if (currentMember == null) {
-                UITheme.showMessageDialog(
-                        this, "No member account is currently loaded.", "Error", JOptionPane.ERROR_MESSAGE
-                );
-                return;
-            }
+    private void handleCancelSession() {
+        if (currentMember == null) {
+            UITheme.showMessageDialog(this, "No member account is currently loaded.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        int row = tblSessions.getSelectedRow();
+        if (row == -1 || row >= displayedSessions.size()) {
+            UITheme.showMessageDialog(this, "Please select a booked session to cancel.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Session session = displayedSessions.get(row);
+        if (!session.getEnrolledMembers().contains(currentMember)) {
+            UITheme.showMessageDialog(this, "You are not booked in this session.", "Not Booked", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        int confirm = UITheme.showConfirmDialog(
+                this,
+                "Are you sure you want to cancel session SES-" + session.getSessionID() + "?",
+                "Confirm Cancel Session",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (confirm == JOptionPane.YES_OPTION) {
+            manager.cancelBooking(currentMember, session.getSessionID());
+            refreshSessionsTable();
+            UITheme.showMessageDialog(this, "Session SES-" + session.getSessionID() + " has been cancelled.", "Session Cancelled", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
 
-            int selectedIndex = cmbPlans.getSelectedIndex();
-            String method = (String) cmbPaymentMethod.getSelectedItem();
+    private void handleRenewPayment() {
+        if (currentMember == null) {
+            UITheme.showMessageDialog(
+                    this, "No member account is currently loaded.", "Error", JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
 
-            if (selectedIndex < 0 || selectedIndex >= availablePlans.size() || method == null) {
-                UITheme.showMessageDialog(
-                        this, "Please select a membership plan and payment method.", "Selection Required", JOptionPane.WARNING_MESSAGE
-                );
-                return;
-            }
+        int selectedIndex = cmbPlans.getSelectedIndex();
+        String method = (String) cmbPaymentMethod.getSelectedItem();
 
-            MembershipPlan selectedPlan = availablePlans.get(selectedIndex);
+        if (selectedIndex < 0 || selectedIndex >= availablePlans.size() || method == null) {
+            UITheme.showMessageDialog(
+                    this, "Please select a membership plan and payment method.", "Selection Required", JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
 
-            JTextField tfAmount = new JTextField(String.format("%.2f", selectedPlan.getPrice()));
-            UITheme.styleInput(tfAmount);
+        MembershipPlan selectedPlan = availablePlans.get(selectedIndex);
 
-            JPanel confirmPanel = new JPanel(new GridLayout(0, 2, 8, 6));
-            confirmPanel.add(new JLabel("Plan:"));
-            confirmPanel.add(new JLabel(selectedPlan.getPlanName()));
-            confirmPanel.add(new JLabel("Required Price:"));
-            confirmPanel.add(new JLabel(String.format("PHP %.2f", selectedPlan.getPrice())));
-            confirmPanel.add(new JLabel("Duration:"));
-            confirmPanel.add(new JLabel(selectedPlan.getDurationMonths() + " month(s)"));
-            confirmPanel.add(new JLabel("Payment Method:"));
-            confirmPanel.add(new JLabel(method));
-            confirmPanel.add(new JLabel("Amount Paid (PHP):"));
-            confirmPanel.add(tfAmount);
+        JTextField tfAmount = new JTextField(String.format("%.2f", selectedPlan.getPrice()));
+        UITheme.styleInput(tfAmount);
 
-            int confirm = UITheme.showConfirmDialog(
+        JPanel confirmPanel = new JPanel(new GridLayout(0, 2, 8, 6));
+        confirmPanel.add(new JLabel("Plan:"));
+        confirmPanel.add(new JLabel(selectedPlan.getPlanName()));
+        confirmPanel.add(new JLabel("Required Price:"));
+        confirmPanel.add(new JLabel(String.format("PHP %.2f", selectedPlan.getPrice())));
+        confirmPanel.add(new JLabel("Duration:"));
+        confirmPanel.add(new JLabel(selectedPlan.getDurationMonths() + " month(s)"));
+        confirmPanel.add(new JLabel("Payment Method:"));
+        confirmPanel.add(new JLabel(method));
+        confirmPanel.add(new JLabel("Amount Paid (PHP):"));
+        confirmPanel.add(tfAmount);
+
+        int confirm = UITheme.showConfirmDialog(
+                this,
+                confirmPanel,
+                "Confirm Payment",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (confirm != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        try {
+            double amountPaid = Double.parseDouble(tfAmount.getText().trim());
+            Payment payment = manager.processPayment(currentMember, selectedPlan, method, amountPaid);
+            refreshAll();
+
+            UITheme.showMessageDialog(
                     this,
-                    confirmPanel,
-                    "Confirm Payment",
-                    JOptionPane.OK_CANCEL_OPTION,
-                    JOptionPane.PLAIN_MESSAGE
+                    "PAYMENT RECEIPT\n\n"
+                            + "Payment ID: #" + payment.getPaymentID() + "\n"
+                            + "Member: " + currentMember.getName() + "\n"
+                            + "Plan: " + selectedPlan.getPlanName() + "\n"
+                            + "Amount: PHP " + String.format("%.2f", payment.getAmount()) + "\n"
+                            + "Duration: " + selectedPlan.getDurationMonths() + " month(s)\n"
+                            + "Payment Method: " + payment.getMethod() + "\n"
+                            + "Payment Date: " + payment.getPaymentDate() + "\n"
+                            + "Expiry Date: " + currentMember.getExpiryDate() + "\n"
+                            + "Status: " + currentMember.getStatus(),
+                    "Payment Successful",
+                    JOptionPane.INFORMATION_MESSAGE
             );
-
-            if (confirm != JOptionPane.OK_OPTION) {
-                return;
-            }
-
-            try {
-                double amountPaid = Double.parseDouble(tfAmount.getText().trim());
-                Payment payment = manager.processPayment(currentMember, selectedPlan, method, amountPaid);
-                refreshAll();
-
-                UITheme.showMessageDialog(
-                        this,
-                        "PAYMENT RECEIPT\n\n"
-                                + "Payment ID: #" + payment.getPaymentID() + "\n"
-                                + "Member: " + currentMember.getName() + "\n"
-                                + "Plan: " + selectedPlan.getPlanName() + "\n"
-                                + "Amount: PHP " + String.format("%.2f", payment.getAmount()) + "\n"
-                                + "Duration: " + selectedPlan.getDurationMonths() + " month(s)\n"
-                                + "Payment Method: " + payment.getMethod() + "\n"
-                                + "Payment Date: " + payment.getPaymentDate() + "\n"
-                                + "Expiry Date: " + currentMember.getExpiryDate() + "\n"
-                                + "Status: " + currentMember.getStatus(),
-                        "Payment Successful",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(
-                        this, "Please enter a valid numeric payment amount.", "Payment Failed", JOptionPane.ERROR_MESSAGE
-                );
-            } catch (Exception ex) {
-                UITheme.showMessageDialog(
-                        this, "Payment failed: " + ex.getMessage(), "Payment Error", JOptionPane.ERROR_MESSAGE
-                );
-            }
-        });
-
-        btnLogout.addActionListener(e -> {
-            int confirm = UITheme.showConfirmDialog(
-                    this, "Are you sure you want to logout?", "Confirm Logout", JOptionPane.YES_NO_OPTION
+        } catch (NumberFormatException ex) {
+            UITheme.showMessageDialog(
+                    this, "Please enter a valid numeric payment amount.", "Payment Failed", JOptionPane.ERROR_MESSAGE
             );
-            if (confirm == JOptionPane.YES_OPTION) {
-                UITheme.switchFrame(this, new LoginForm());
-            }
-        });
+        } catch (Exception ex) {
+            UITheme.showMessageDialog(
+                    this, "Payment failed: " + ex.getMessage(), "Payment Error", JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void handleLogout() {
+        int confirm = UITheme.showConfirmDialog(
+                this, "Are you sure you want to logout?", "Confirm Logout", JOptionPane.YES_NO_OPTION
+        );
+        if (confirm == JOptionPane.YES_OPTION) {
+            UITheme.switchFrame(this, new LoginForm());
+        }
     }
 
     public static void main(String[] args) {

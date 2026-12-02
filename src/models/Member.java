@@ -2,9 +2,9 @@ package models;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.*;
+import java.util.List;
 
-public class Member extends User{
+public class Member extends User {
     private int membershipNumber;
     private MembershipPlan membershipPlan;
     private LocalDate joinDate;
@@ -12,7 +12,7 @@ public class Member extends User{
     private String status;
     private List<Session> bookedSessions;
 
-    public Member(String userId, String name, String email, String password, int membershipNumber, MembershipPlan membershipPlan, LocalDate joinDate, String status){
+    public Member(String userId, String name, String email, String password, int membershipNumber, MembershipPlan membershipPlan, LocalDate joinDate, String status) {
         super(userId, name, email, password, "Member");
         this.membershipNumber = membershipNumber;
         this.membershipPlan = membershipPlan;
@@ -24,43 +24,44 @@ public class Member extends User{
         this.bookedSessions = new ArrayList<>();
     }
 
-    public int getMembershipNumber(){
+    public int getMembershipNumber() {
         return membershipNumber;
     }
 
-    public MembershipPlan getMembershipPlan(){
+    public MembershipPlan getMembershipPlan() {
         return membershipPlan;
     }
 
-    public LocalDate getJoinDate(){
+    public LocalDate getJoinDate() {
         return joinDate;
     }
 
-    public LocalDate getExpiryDate(){
+    public LocalDate getExpiryDate() {
         return expiryDate;
     }
 
-    public String getStatus(){
+    public String getStatus() {
         return status;
     }
 
-    public List<Session> getBookedSessions(){
+    public List<Session> getBookedSessions() {
         return bookedSessions;
     }
 
 
-
-
-
-    public void setMembershipPlan(MembershipPlan membershipPlan){
+    public void setMembershipPlan(MembershipPlan membershipPlan) {
         this.membershipPlan = membershipPlan;
     }
 
-    public void setStatus(String status){
+    public void setStatus(String status) {
         this.status = status;
     }
-    public void setExpiryDate(LocalDate expiryDate) { this.expiryDate = expiryDate;}
 
+    public void setExpiryDate(LocalDate expiryDate) {
+        this.expiryDate = expiryDate;
+    }
+
+    /** Extends membership duration—stacks onto existing expiry if still active, otherwise starts today. */
     public void renewPlan(MembershipPlan newPlan) {
         this.membershipPlan = newPlan;
         LocalDate baseDate = (expiryDate != null && expiryDate.isAfter(LocalDate.now()))
@@ -69,6 +70,7 @@ public class Member extends User{
         this.expiryDate = baseDate.plusMonths(newPlan.getDurationMonths());
         this.status = "Active";
     }
+
     @Override
     public String toString() {
         return getName() + " (#" + membershipNumber + " - " + status + ")";

@@ -8,38 +8,14 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import javax.swing.plaf.basic.BasicComboBoxUI;
-import javax.swing.plaf.basic.BasicComboPopup;
-import javax.swing.plaf.basic.BasicPasswordFieldUI;
-import javax.swing.plaf.basic.BasicScrollBarUI;
-import javax.swing.plaf.basic.BasicTabbedPaneUI;
-import javax.swing.plaf.basic.ComboPopup;
+import javax.swing.plaf.basic.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableCellRenderer;
-import javax.swing.text.BadLocationException;
-import javax.swing.text.Element;
-import javax.swing.text.PasswordView;
-import javax.swing.text.Position;
-import javax.swing.text.View;
+import javax.swing.text.*;
 import java.awt.*;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
-import java.awt.event.HierarchyEvent;
-import java.awt.event.KeyAdapter;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseMotionAdapter;
-import java.awt.event.MouseWheelEvent;
-import java.awt.event.MouseWheelListener;
-import java.awt.geom.AffineTransform;
-import java.awt.geom.Arc2D;
-import java.awt.geom.Area;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
-import java.awt.geom.QuadCurve2D;
-import java.awt.geom.RoundRectangle2D;
+import java.awt.event.*;
+import java.awt.geom.*;
 import java.awt.image.BufferedImage;
 import java.awt.image.ConvolveOp;
 import java.awt.image.Kernel;
@@ -128,7 +104,8 @@ public final class UITheme {
     private static long activeTransitionToken = 0L;
     private static final Map<String, BufferedImage> IMAGE_CACHE = new ConcurrentHashMap<>();
 
-    private UITheme() {}
+    private UITheme() {
+    }
 
     /**
      * Alias for configureWindow so dashboards and auth forms share one unified
@@ -404,10 +381,13 @@ public final class UITheme {
             setOpaque(true);
             setVisible(false);
             // Swallow stray input during the brief crossfade so clicks don't misfire mid-transition
-            addMouseListener(new MouseAdapter() {});
-            addMouseMotionListener(new MouseMotionAdapter() {});
+            addMouseListener(new MouseAdapter() {
+            });
+            addMouseMotionListener(new MouseMotionAdapter() {
+            });
             addMouseWheelListener(MouseWheelEvent::consume);
-            addKeyListener(new KeyAdapter() {});
+            addKeyListener(new KeyAdapter() {
+            });
 
             animTimer = new Timer(10, e -> step());
             animTimer.setCoalesce(true);
@@ -1360,7 +1340,9 @@ public final class UITheme {
         }
     }
 
-    /** Backward-compatible alias for HeroHeaderPanel. */
+    /**
+     * Backward-compatible alias for HeroHeaderPanel.
+     */
     public static class HeroBannerPanel extends HeroHeaderPanel {
         public HeroBannerPanel(BufferedImage heroImage) {
             super(heroImage);
@@ -2974,7 +2956,6 @@ public final class UITheme {
         int b = Math.max(0, Math.min(255, c.getBlue() + delta));
         return new Color(r, g, b, c.getAlpha());
     }
-
 
 
     public static final class UserIcon implements Icon {

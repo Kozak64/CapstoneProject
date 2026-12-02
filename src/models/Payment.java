@@ -1,6 +1,7 @@
 package models;
 
 import exceptions.InvalidPaymentException;
+
 import java.time.LocalDate;
 
 public class Payment implements PaymentProcess {
@@ -23,17 +24,41 @@ public class Payment implements PaymentProcess {
         this.status = "Pending";
     }
 
-    public int getPaymentID() { return paymentID; }
-    public Member getMember() { return member; }
-    public MembershipPlan getPlan() { return plan; }
-    public double getAmount() { return amount; }
-    public LocalDate getPaymentDate() { return paymentDate; }
-    public String getMethod() { return method; }
-    public String getStatus() { return status; }
+    public int getPaymentID() {
+        return paymentID;
+    }
 
-    public void setPaymentDate(LocalDate paymentDate) { this.paymentDate = paymentDate; }
+    public Member getMember() {
+        return member;
+    }
 
-    public void setStatus(String status) { this.status = status; }
+    public MembershipPlan getPlan() {
+        return plan;
+    }
+
+    public double getAmount() {
+        return amount;
+    }
+
+    public LocalDate getPaymentDate() {
+        return paymentDate;
+    }
+
+    public String getMethod() {
+        return method;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setPaymentDate(LocalDate paymentDate) {
+        this.paymentDate = paymentDate;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
 
     public void setAmount(double amount) {
         if (amount <= 0) {

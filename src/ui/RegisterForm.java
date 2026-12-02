@@ -1,10 +1,10 @@
 package ui;
 
-import javax.swing.*;
-
-import services.GymSystemManager;
 import exceptions.DuplicateUserException;
-import models.*;
+import models.Member;
+import services.GymSystemManager;
+
+import javax.swing.*;
 
 public class RegisterForm extends JFrame {
     private JPanel RegisterPanel;
@@ -39,6 +39,7 @@ public class RegisterForm extends JFrame {
             passwordErrorLabel.setText(" ");
         }
 
+        // Live inline warning while typing a password shorter than 8 characters
         passwordTextField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             private void validatePasswordLive() {
                 if (passwordErrorLabel == null) return;
@@ -51,13 +52,19 @@ public class RegisterForm extends JFrame {
             }
 
             @Override
-            public void insertUpdate(javax.swing.event.DocumentEvent e) { validatePasswordLive(); }
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                validatePasswordLive();
+            }
 
             @Override
-            public void removeUpdate(javax.swing.event.DocumentEvent e) { validatePasswordLive(); }
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                validatePasswordLive();
+            }
 
             @Override
-            public void changedUpdate(javax.swing.event.DocumentEvent e) { validatePasswordLive(); }
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                validatePasswordLive();
+            }
         });
 
         registerButton.addActionListener(e -> handleRegistration());

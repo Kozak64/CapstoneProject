@@ -1,7 +1,7 @@
 package exceptions;
 
-public class SessionFullException extends Exception{
-    public SessionFullException(String message){
+public class SessionFullException extends Exception {
+    public SessionFullException(String message) {
         super(message);
     }
 }

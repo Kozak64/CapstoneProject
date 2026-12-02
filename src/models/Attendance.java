@@ -17,13 +17,29 @@ public class Attendance {
         this.present = present;
     }
 
-    public int getAttendanceID() { return attendanceID; }
-    public Member getMember() { return member; }
-    public Session getSession() { return session; }
-    public LocalDateTime getCheckInTime() { return checkInTime; }
-    public boolean isPresent() { return present; }
+    public int getAttendanceID() {
+        return attendanceID;
+    }
 
-    public void setCheckInTime(LocalDateTime checkInTime) { this.checkInTime = checkInTime; }
+    public Member getMember() {
+        return member;
+    }
+
+    public Session getSession() {
+        return session;
+    }
+
+    public LocalDateTime getCheckInTime() {
+        return checkInTime;
+    }
+
+    public boolean isPresent() {
+        return present;
+    }
+
+    public void setCheckInTime(LocalDateTime checkInTime) {
+        this.checkInTime = checkInTime;
+    }
 
     public void setPresent(boolean present) {
         this.present = present;

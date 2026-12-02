@@ -15,6 +15,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Static CSV persistence helper for saving and loading gym records under {@code data/}.
+ */
 public final class FileStorageService {
 
     private static final File DATA_DIR = new File("data");

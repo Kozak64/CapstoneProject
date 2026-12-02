@@ -1,6 +1,7 @@
 package models;
 
 import exceptions.SessionFullException;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,16 +26,41 @@ public class Session {
         this.status = "Scheduled";
     }
 
-    public int getSessionID() { return sessionID; }
-    public Trainer getTrainer() { return trainer; }
-    public List<Member> getEnrolledMembers() { return enrolledMembers; }
-    public LocalDateTime getSessionDate() { return sessionDate; }
-    public String getType() { return type; }
-    public int getMaxCapacity() { return maxCapacity; }
-    public String getStatus() { return status; }
+    public int getSessionID() {
+        return sessionID;
+    }
 
-    public void setSessionDate(LocalDateTime sessionDate) { this.sessionDate = sessionDate; }
-    public void setStatus(String status) { this.status = status; }
+    public Trainer getTrainer() {
+        return trainer;
+    }
+
+    public List<Member> getEnrolledMembers() {
+        return enrolledMembers;
+    }
+
+    public LocalDateTime getSessionDate() {
+        return sessionDate;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public int getMaxCapacity() {
+        return maxCapacity;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setSessionDate(LocalDateTime sessionDate) {
+        this.sessionDate = sessionDate;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
 
     public void book(Member member) throws SessionFullException {
         if ("Cancelled".equalsIgnoreCase(status)) {
