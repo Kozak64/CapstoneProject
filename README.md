@@ -2,7 +2,6 @@
 
 # Hussle Fitness — Gym Membership System
 
-*A role-based Java desktop platform for gym membership management, session scheduling, attendance tracking, and payment processing.*
 
 <p align="center">
   <img src="https://img.shields.io/badge/Java-17%2B-0A84FF?style=flat-square&logo=openjdk&logoColor=white" alt="Java 17+" />

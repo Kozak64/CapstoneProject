@@ -8,30 +8,34 @@ import models.User;
 import services.GymSystemManager;
 
 import javax.swing.*;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
 public class LoginForm extends JFrame {
-    private JTextField userIdField;
-    private JPasswordField passwordField;
-    private JButton loginButton;
-    private JButton registerButton;
     private JPanel LoginMenu;
+    private JPanel headerBar;
+    private JLabel logoLabel;
+    private JScrollPane contentScrollPane;
+    private JPanel scrollContentPanel;
     private JPanel cardPanel;
-    private JLabel userIDLabel;
-    private JLabel passwordLabel;
+    private JLabel brandLabel;
     private JLabel titleLabel;
     private JLabel subtitleLabel;
-    private JLabel logoLabel;
-    private JLabel brandLabel;
-    private JPanel dividerPanel;
-    private JLabel footerLabel;
+    private JLabel userIDLabel;
+    private JTextField userIdField;
+    private JLabel passwordLabel;
+    private JPasswordField passwordField;
     private JLabel passwordErrorLabel;
+    private JButton loginButton;
+    private JPanel dividerPanel;
+    private JButton registerButton;
 
-    private final GymSystemManager manager =
-            GymSystemManager.getInstance();
+    private final GymSystemManager manager = GymSystemManager.getInstance();
 
     public LoginForm() {
         setContentPane(LoginMenu);
         UITheme.configureWindow(this, "Hussle Fitness - Gym Membership System (Sign In)");
+        UITheme.styleTransparentScrollPane(contentScrollPane);
         getRootPane().setDefaultButton(loginButton);
 
         if (passwordErrorLabel != null) {
@@ -45,34 +49,39 @@ public class LoginForm extends JFrame {
         passwordField.addActionListener(e -> handleLogin());
         registerButton.addActionListener(e -> UITheme.switchFrame(this, new RegisterForm()));
 
-        // Auto-insert dashes into XX-XXXX-XXX as digits are typed; skip on Backspace so '-' can be deleted
-        userIdField.addKeyListener(new java.awt.event.KeyAdapter() {
+        userIdField.addKeyListener(new KeyAdapter() {
             @Override
-            public void keyReleased(java.awt.event.KeyEvent e) {
-                if (e.getKeyCode() == java.awt.event.KeyEvent.VK_BACK_SPACE) return;
-                String d = userIdField.getText().replaceAll("[^0-9]", "");
-                if (d.length() > 9) d = d.substring(0, 9);
-                if (d.length() >= 6) {
-                    d = d.substring(0, 2) + "-" + d.substring(2, 6) + "-" + d.substring(6);
-                } else if (d.length() >= 2) {
-                    d = d.substring(0, 2) + "-" + d.substring(2);
+            public void keyReleased(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_BACK_SPACE) {
+                    return;
                 }
-                if (!userIdField.getText().equals(d)) userIdField.setText(d);
+                String digits = userIdField.getText().replaceAll("[^0-9]", "");
+                if (digits.length() > 9) {
+                    digits = digits.substring(0, 9);
+                }
+                if (digits.length() >= 6) {
+                    digits = digits.substring(0, 2) + "-" + digits.substring(2, 6) + "-" + digits.substring(6);
+                } else if (digits.length() >= 2) {
+                    digits = digits.substring(0, 2) + "-" + digits.substring(2);
+                }
+                if (!userIdField.getText().equals(digits)) {
+                    userIdField.setText(digits);
+                }
             }
         });
-
-
     }
 
     private void createUIComponents() {
         LoginMenu = new UITheme.BackgroundPanel(UITheme.loadImage(getClass(), UITheme.LOGIN_BG_ASSET));
-        logoLabel = UITheme.createHeaderLogoLabel(getClass(), UITheme.LOGO_HORIZONTAL_ASSET, 34);
-        cardPanel = new UITheme.GlassCardPanel();
-        userIdField = new UITheme.DarkTextField("xx-xxxx-xxx");
-        passwordField = new UITheme.DarkPasswordField("Enter password");
-        loginButton = new UITheme.GradientButton("Log In", UITheme.PRIMARY_BLUE, UITheme.PRIMARY_BLUE);
+        headerBar = new UITheme.HeaderBarPanel();
+        logoLabel = UITheme.createHeaderLogoLabel(getClass(), UITheme.LOGO_HORIZONTAL_ASSET, UITheme.HEADER_LOGO_HEIGHT);
+        scrollContentPanel = new UITheme.ScrollableDarkPanel(440, 0, true, false);
+        cardPanel = new UITheme.SolidCard();
+        userIdField = new UITheme.DarkTextField("xx-xxxx-xxx", 40);
+        passwordField = new UITheme.DarkPasswordField("Enter password", 40);
+        loginButton = UITheme.createPrimaryButton("Log In", 340, 42);
         dividerPanel = new UITheme.DividerWithLabel("or");
-        registerButton = new UITheme.OutlineAccentButton("Create New Account");
+        registerButton = UITheme.createSecondaryButton("Create New Account", 340, 42);
     }
 
     private void handleLogin() {
@@ -96,7 +105,6 @@ public class LoginForm extends JFrame {
 
         try {
             User matchedUser = manager.authenticate(userID, password);
-
             if (matchedUser instanceof Member member) {
                 UITheme.switchFrame(this, new MemberDashboard(member));
             } else if (matchedUser instanceof Trainer trainer) {
@@ -104,13 +112,11 @@ public class LoginForm extends JFrame {
             } else if (matchedUser instanceof Admin admin) {
                 UITheme.switchFrame(this, new AdminDashboard(admin));
             }
-
         } catch (InvalidLoginException ex) {
             if (passwordErrorLabel != null) {
                 passwordErrorLabel.setText(ex.getMessage());
             }
             passwordField.setText("");
         }
-
     }
 }

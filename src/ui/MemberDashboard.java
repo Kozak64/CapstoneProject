@@ -15,6 +15,7 @@ public class MemberDashboard extends JFrame {
     private static final DateTimeFormatter DATE_TIME_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private JPanel mainPanel;
+    private JPanel headerBar;
     private JScrollPane dashboardScrollPane;
     private JPanel scrollContentPanel;
     private JPanel heroPanel;
@@ -45,6 +46,7 @@ public class MemberDashboard extends JFrame {
     private JComboBox<String> cmbPaymentMethod;
     private JPanel priceCardPanel;
     private JLabel lblPlanPrice;
+    private JLabel lblPlanDescription;
     private JButton btnRenewPay;
 
     private JPanel tabAttendance;
@@ -79,90 +81,56 @@ public class MemberDashboard extends JFrame {
     }
 
     private void createUIComponents() {
-        scrollContentPanel = new UITheme.ScrollableDarkPanel();
+        headerBar = new UITheme.HeaderBarPanel();
+        lblLogo = UITheme.createHeaderLogoLabel(getClass(), UITheme.LOGO_HORIZONTAL_ASSET, UITheme.LOGO_STACKED_ASSET, UITheme.HEADER_LOGO_HEIGHT);
+        btnLogout = UITheme.createLogoutButton();
+
+        scrollContentPanel = new UITheme.ScrollableDarkPanel(640);
         heroPanel = new UITheme.HeroHeaderPanel(
                 UITheme.loadImage(getClass(), UITheme.GYM_HERO_BG_ASSET),
                 UITheme.HeroHeaderPanel.DEFAULT_HERO_HEIGHT
-        );
-        lblLogo = UITheme.createHeaderLogoLabel(
-                getClass(),
-                UITheme.LOGO_STACKED_ASSET,
-                UITheme.LOGO_HORIZONTAL_ASSET,
-                46
         );
         lblHeroHeadline = new UITheme.HeroHeadlineLabel("HUSS.", " HUSS. HUSS.");
         lblHeroSubheadline = new UITheme.HeroSubheadlineLabel(
                 "In this town, everybody goes out partying except us. Ready to join the few?",
                 520
         );
-        btnLogout = new UITheme.OutlineAccentButton(
-                "Logout",
-                UITheme.LOGOUT_BORDER,
-                UITheme.TEXT_LIGHT,
-                36,
-                104,
-                1.0f,
-                10
-        );
 
-        welcomeCardPanel = new UITheme.DarkGlassCard();
+        welcomeCardPanel = new UITheme.SolidCard();
         lblWelcomeBody = new UITheme.WrappingParagraphLabel(
                 "Built for the ones who show up when it counts. "
                         + "Lock in your next class, hit the floor with our coaches, and track your attendance as you outwork yesterday and level up rep by rep.",
-                "Huss. Huss. Huss.",
-                UITheme.FONT_INTRO_BODY,
-                UITheme.TEXT_LIGHT,
-                UITheme.ACCENT_YELLOW,
-                1.38f
+                "Huss. Huss. Huss."
         );
-        cardCurrentPlan = new UITheme.DarkGlassCard();
-        cardExpiryDate = new UITheme.DarkGlassCard();
-        cardStatus = new UITheme.DarkGlassCard();
+        cardCurrentPlan = new UITheme.SolidCard();
+        cardExpiryDate = new UITheme.SolidCard();
+        cardStatus = new UITheme.SolidCard();
 
-        tabBookSession = new UITheme.DarkGlassCard();
-        tabRenewPlan = new UITheme.DarkGlassCard();
-        tabAttendance = new UITheme.DarkGlassCard();
-        priceCardPanel = new UITheme.DarkInsetPanel();
+        tabBookSession = new UITheme.SolidCard();
+        tabRenewPlan = new UITheme.SolidCard();
+        tabAttendance = new UITheme.SolidCard();
+        priceCardPanel = new UITheme.SolidCard(UITheme.BG_NAVY, UITheme.INPUT_BORDER);
 
-        btnCancelSession = new UITheme.OutlineAccentButton(
-                "Cancel Session",
-                UITheme.STATUS_RED,
-                UITheme.STATUS_RED,
-                42,
-                172,
-                1.5f,
-                10
-        );
-        btnBookSession = new UITheme.GradientButton(
-                "Book Selected Session",
-                UITheme.PRIMARY_BLUE,
-                UITheme.PRIMARY_BLUE,
-                42,
-                244
-        );
-        btnRenewPay = new UITheme.GradientButton(
-                "Process Payment / Renew",
-                UITheme.PRIMARY_BLUE,
-                UITheme.PRIMARY_BLUE,
-                44,
-                260
-        );
+        btnCancelSession = UITheme.createDangerButton("CANCEL SESSION", 164, 40);
+        btnBookSession = UITheme.createPrimaryButton("BOOK SELECTED SESSION", 220, 40);
+        btnRenewPay = UITheme.createPrimaryButton("PROCESS PAYMENT / RENEW", 260, 42);
     }
 
     private void applyTheme() {
         mainPanel.setBackground(UITheme.BG_NAVY);
         UITheme.styleDarkScrollPane(dashboardScrollPane, false);
-        dashboardScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        UITheme.installSmoothScrolling(dashboardScrollPane, sessionsScrollPane, attendanceScrollPane);
-        if (heroPanel instanceof UITheme.HeroHeaderPanel heroHeader) {
-            heroHeader.attachScrollFade(dashboardScrollPane);
-        }
+        dashboardScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 
         lblDashboardTitle.setFont(UITheme.FONT_PORTAL_TITLE);
         lblDashboardTitle.setForeground(UITheme.TEXT_WHITE);
+        lblDashboardTitle.setHorizontalAlignment(SwingConstants.CENTER);
 
         lblPlanPrice.setFont(new Font("Segoe UI", Font.BOLD, 18));
         lblPlanPrice.setForeground(UITheme.ACCENT_YELLOW);
+
+        lblPlanDescription.setFont(UITheme.FONT_BODY);
+        lblPlanDescription.setForeground(UITheme.TEXT_BODY_SOFT);
+        lblPlanDescription.setHorizontalAlignment(SwingConstants.CENTER);
 
         UITheme.styleDarkTabbedPane(tabbedPane);
         UITheme.styleDarkComboBox(cmbPlans);
@@ -184,13 +152,13 @@ public class MemberDashboard extends JFrame {
             lblPlanValue.setText(planName);
             lblExpiryValue.setText(expiryText);
             lblStatusValue.setText(statusText);
-            lblStatusValue.setIcon(new UITheme.StatusDotIcon(resolveStatusColor(statusText), 14));
+            lblStatusValue.setIcon(new UITheme.StatusDotIcon(resolveStatusColor(statusText), 12));
         } else {
             lblDashboardTitle.setText("Member Portal - Guest Member");
             lblPlanValue.setText("No Active Plan");
             lblExpiryValue.setText("N/A");
             lblStatusValue.setText("Preview Mode");
-            lblStatusValue.setIcon(new UITheme.StatusDotIcon(UITheme.STATUS_AMBER, 14));
+            lblStatusValue.setIcon(new UITheme.StatusDotIcon(UITheme.STATUS_AMBER, 12));
         }
     }
 
@@ -269,6 +237,8 @@ public class MemberDashboard extends JFrame {
             String displayStatus;
             if ("Cancelled".equalsIgnoreCase(s.getStatus())) {
                 displayStatus = "Cancelled";
+            } else if ("Completed".equalsIgnoreCase(s.getStatus())) {
+                displayStatus = "Completed";
             } else if (currentMember != null && s.getEnrolledMembers().contains(currentMember)) {
                 displayStatus = "Booked";
             } else if (s.getEnrolledMembers().size() >= s.getMaxCapacity()) {
@@ -301,12 +271,30 @@ public class MemberDashboard extends JFrame {
         if (index >= 0 && index < availablePlans.size()) {
             MembershipPlan plan = availablePlans.get(index);
             lblPlanPrice.setText(String.format("Amount Due: PHP %,.2f", plan.getPrice()));
+            String desc = resolvePlanDescription(plan);
+            lblPlanDescription.setText("<html><div style='width:280px; text-align:center;'>" + escapeHtml(desc) + "</div></html>");
         } else {
             lblPlanPrice.setText("Amount Due: PHP 0.00");
+            lblPlanDescription.setText("<html><div style='width:280px; text-align:center;'>No description available.</div></html>");
+        }
+        if (priceCardPanel != null) {
+            priceCardPanel.revalidate();
+            priceCardPanel.repaint();
         }
     }
 
-    // --- Event Handlers ---
+    private static String resolvePlanDescription(MembershipPlan plan) {
+        if (plan == null || plan.getDescription() == null || plan.getDescription().trim().isEmpty()) {
+            return "No description available.";
+        }
+        return plan.getDescription().trim();
+    }
+
+    private static String escapeHtml(String text) {
+        return text.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;");
+    }
 
     private void setupListeners() {
         cmbPlans.addActionListener(e -> updatePriceDisplay());
@@ -318,12 +306,12 @@ public class MemberDashboard extends JFrame {
 
     private void handleBookSession() {
         if (currentMember == null) {
-            UITheme.showMessageDialog(this, "No member account is currently loaded.", "Error", JOptionPane.ERROR_MESSAGE);
+            DialogTheme.showMessage(this, "No member account is currently loaded.", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
         int row = tblSessions.getSelectedRow();
         if (row == -1 || row >= displayedSessions.size()) {
-            UITheme.showMessageDialog(
+            DialogTheme.showMessage(
                     this, "Please select a session from the table first.", "Selection Required", JOptionPane.WARNING_MESSAGE
             );
             return;
@@ -332,33 +320,42 @@ public class MemberDashboard extends JFrame {
         try {
             manager.bookSession(currentMember, session.getSessionID());
             refreshSessionsTable();
-            UITheme.showMessageDialog(
+            DialogTheme.showMessage(
                     this,
                     "Session SES-" + session.getSessionID() + " booked successfully!",
                     "Booking Confirmed",
                     JOptionPane.INFORMATION_MESSAGE
             );
         } catch (SessionFullException | IllegalStateException | IllegalArgumentException ex) {
-            UITheme.showMessageDialog(this, ex.getMessage(), "Cannot Book Session", JOptionPane.WARNING_MESSAGE);
+            refreshSessionsTable();
+            DialogTheme.showMessage(this, ex.getMessage(), "Cannot Book Session", JOptionPane.WARNING_MESSAGE);
         }
     }
 
     private void handleCancelSession() {
         if (currentMember == null) {
-            UITheme.showMessageDialog(this, "No member account is currently loaded.", "Error", JOptionPane.ERROR_MESSAGE);
+            DialogTheme.showMessage(this, "No member account is currently loaded.", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
         int row = tblSessions.getSelectedRow();
         if (row == -1 || row >= displayedSessions.size()) {
-            UITheme.showMessageDialog(this, "Please select a booked session to cancel.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            DialogTheme.showMessage(this, "Please select a booked session to cancel.", "Selection Required", JOptionPane.WARNING_MESSAGE);
             return;
         }
         Session session = displayedSessions.get(row);
-        if (!session.getEnrolledMembers().contains(currentMember)) {
-            UITheme.showMessageDialog(this, "You are not booked in this session.", "Not Booked", JOptionPane.WARNING_MESSAGE);
+        if ("Completed".equalsIgnoreCase(session.getStatus())) {
+            DialogTheme.showMessage(this, "Cannot cancel a completed session.", "Session Completed", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        int confirm = UITheme.showConfirmDialog(
+        if ("Cancelled".equalsIgnoreCase(session.getStatus())) {
+            DialogTheme.showMessage(this, "This session is already cancelled.", "Already Cancelled", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (!session.getEnrolledMembers().contains(currentMember)) {
+            DialogTheme.showMessage(this, "You are not booked in this session.", "Not Booked", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        int confirm = DialogTheme.showConfirm(
                 this,
                 "Are you sure you want to cancel session SES-" + session.getSessionID() + "?",
                 "Confirm Cancel Session",
@@ -367,13 +364,13 @@ public class MemberDashboard extends JFrame {
         if (confirm == JOptionPane.YES_OPTION) {
             manager.cancelBooking(currentMember, session.getSessionID());
             refreshSessionsTable();
-            UITheme.showMessageDialog(this, "Session SES-" + session.getSessionID() + " has been cancelled.", "Session Cancelled", JOptionPane.INFORMATION_MESSAGE);
+            DialogTheme.showMessage(this, "Session SES-" + session.getSessionID() + " has been cancelled.", "Session Cancelled", JOptionPane.INFORMATION_MESSAGE);
         }
     }
 
     private void handleRenewPayment() {
         if (currentMember == null) {
-            UITheme.showMessageDialog(
+            DialogTheme.showMessage(
                     this, "No member account is currently loaded.", "Error", JOptionPane.ERROR_MESSAGE
             );
             return;
@@ -383,30 +380,29 @@ public class MemberDashboard extends JFrame {
         String method = (String) cmbPaymentMethod.getSelectedItem();
 
         if (selectedIndex < 0 || selectedIndex >= availablePlans.size() || method == null) {
-            UITheme.showMessageDialog(
+            DialogTheme.showMessage(
                     this, "Please select a membership plan and payment method.", "Selection Required", JOptionPane.WARNING_MESSAGE
             );
             return;
         }
 
         MembershipPlan selectedPlan = availablePlans.get(selectedIndex);
+        String planDescription = resolvePlanDescription(selectedPlan);
 
-        JTextField tfAmount = new JTextField(String.format("%.2f", selectedPlan.getPrice()));
-        UITheme.styleInput(tfAmount);
+        UITheme.DarkTextField tfAmount = new UITheme.DarkTextField("", 38);
+        tfAmount.setText(String.format("%.2f", selectedPlan.getPrice()));
+        tfAmount.setPreferredSize(new Dimension(220, 38));
 
-        JPanel confirmPanel = new JPanel(new GridLayout(0, 2, 8, 6));
-        confirmPanel.add(new JLabel("Plan:"));
-        confirmPanel.add(new JLabel(selectedPlan.getPlanName()));
-        confirmPanel.add(new JLabel("Required Price:"));
-        confirmPanel.add(new JLabel(String.format("PHP %.2f", selectedPlan.getPrice())));
-        confirmPanel.add(new JLabel("Duration:"));
-        confirmPanel.add(new JLabel(selectedPlan.getDurationMonths() + " month(s)"));
-        confirmPanel.add(new JLabel("Payment Method:"));
-        confirmPanel.add(new JLabel(method));
-        confirmPanel.add(new JLabel("Amount Paid (PHP):"));
-        confirmPanel.add(tfAmount);
+        JPanel confirmPanel = new JPanel(new GridBagLayout());
+        addConfirmRow(confirmPanel, 0, "Plan:", new JLabel(selectedPlan.getPlanName()));
+        addConfirmRow(confirmPanel, 1, "Description:",
+                new JLabel("<html><div style='width:220px;'>" + escapeHtml(planDescription) + "</div></html>"));
+        addConfirmRow(confirmPanel, 2, "Required Price:", new JLabel(String.format("PHP %.2f", selectedPlan.getPrice())));
+        addConfirmRow(confirmPanel, 3, "Duration:", new JLabel(selectedPlan.getDurationMonths() + " month(s)"));
+        addConfirmRow(confirmPanel, 4, "Payment Method:", new JLabel(method));
+        addConfirmRow(confirmPanel, 5, "Amount Paid (PHP):", tfAmount);
 
-        int confirm = UITheme.showConfirmDialog(
+        int confirm = DialogTheme.showConfirm(
                 this,
                 confirmPanel,
                 "Confirm Payment",
@@ -423,7 +419,7 @@ public class MemberDashboard extends JFrame {
             Payment payment = manager.processPayment(currentMember, selectedPlan, method, amountPaid);
             refreshAll();
 
-            UITheme.showMessageDialog(
+            DialogTheme.showMessage(
                     this,
                     "PAYMENT RECEIPT\n\n"
                             + "Payment ID: #" + payment.getPaymentID() + "\n"
@@ -439,18 +435,36 @@ public class MemberDashboard extends JFrame {
                     JOptionPane.INFORMATION_MESSAGE
             );
         } catch (NumberFormatException ex) {
-            UITheme.showMessageDialog(
+            DialogTheme.showMessage(
                     this, "Please enter a valid numeric payment amount.", "Payment Failed", JOptionPane.ERROR_MESSAGE
             );
         } catch (Exception ex) {
-            UITheme.showMessageDialog(
+            DialogTheme.showMessage(
                     this, "Payment failed: " + ex.getMessage(), "Payment Error", JOptionPane.ERROR_MESSAGE
             );
         }
     }
 
+    private static void addConfirmRow(JPanel panel, int row, String labelText, JComponent valueComp) {
+        GridBagConstraints gbcLabel = new GridBagConstraints();
+        gbcLabel.gridx = 0;
+        gbcLabel.gridy = row;
+        gbcLabel.anchor = GridBagConstraints.NORTHWEST;
+        gbcLabel.insets = new Insets(4, 0, 4, 14);
+        panel.add(new JLabel(labelText), gbcLabel);
+
+        GridBagConstraints gbcVal = new GridBagConstraints();
+        gbcVal.gridx = 1;
+        gbcVal.gridy = row;
+        gbcVal.weightx = 1.0;
+        gbcVal.fill = GridBagConstraints.HORIZONTAL;
+        gbcVal.anchor = GridBagConstraints.NORTHWEST;
+        gbcVal.insets = new Insets(4, 0, 4, 0);
+        panel.add(valueComp, gbcVal);
+    }
+
     private void handleLogout() {
-        int confirm = UITheme.showConfirmDialog(
+        int confirm = DialogTheme.showConfirm(
                 this, "Are you sure you want to logout?", "Confirm Logout", JOptionPane.YES_NO_OPTION
         );
         if (confirm == JOptionPane.YES_OPTION) {

@@ -5,31 +5,41 @@ import models.*;
 import services.GymSystemManager;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.geom.RoundRectangle2D;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class AdminDashboard extends JFrame {
-    private static final DateTimeFormatter DATE_TIME_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    private static final Color DANGER_GRADIENT_START = new Color(0xEF4444);
-    private static final Color DANGER_GRADIENT_END = new Color(0xDC2626);
-    private static final int PILL_ARC = 42;
+    private static final String[] DAY_LABELS = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+    private static final String[] TIME_SLOTS = buildTimeSlots();
+    private static final Pattern TIME_RANGE_PATTERN = Pattern.compile(
+            "(\\d{1,2}(?::\\d{2})?\\s*[APap][Mm])\\s*[-\\u2013]\\s*(\\d{1,2}(?::\\d{2})?\\s*[APap][Mm])"
+    );
 
     private final Admin currentAdmin;
     private final GymSystemManager manager = GymSystemManager.getInstance();
 
     private JPanel mainPanel;
+    private JPanel headerBar;
     private JLabel lblLogo;
+    private JScrollPane dashboardScrollPane;
+    private JPanel scrollContentPanel;
     private JLabel lblTitle;
-    private JLabel lblLogoBalance;
     private JLabel lblSubtitle = new JLabel();
-    private JLabel pillMembers;
-    private JLabel pillTrainers;
-    private JLabel pillRevenue;
+    private JPanel cardMembers;
+    private JPanel cardTrainers;
+    private JPanel cardRevenue;
+    private JLabel lblMembersValue;
+    private JLabel lblTrainersValue;
+    private JLabel lblRevenueValue;
     private JTabbedPane tabbedPane;
 
     private JPanel tabMembers;
@@ -37,7 +47,6 @@ public class AdminDashboard extends JFrame {
     private JTable tblMembers;
     private JButton btnRemoveMember;
     private JButton btnToggleStatus;
-    private JButton btnAddMember;
     private DefaultTableModel membersModel;
 
     private JPanel tabTrainers;
@@ -45,7 +54,6 @@ public class AdminDashboard extends JFrame {
     private JTable tblTrainers;
     private JButton btnRemoveTrainer;
     private JButton btnEditSchedule;
-    private JButton btnCreateSession;
     private JButton btnAddTrainer;
     private DefaultTableModel trainersModel;
 
@@ -82,97 +90,61 @@ public class AdminDashboard extends JFrame {
         this(null);
     }
 
+    private static String[] buildTimeSlots() {
+        List<String> slots = new ArrayList<>();
+        for (int hour24 = 5; hour24 <= 23; hour24++) {
+            for (int minute = 0; minute < 60; minute += 30) {
+                if (hour24 == 23 && minute > 0) {
+                    break;
+                }
+                int hour12 = hour24 % 12;
+                if (hour12 == 0) {
+                    hour12 = 12;
+                }
+                String period = hour24 < 12 ? "AM" : "PM";
+                slots.add(String.format("%d:%02d %s", hour12, minute, period));
+            }
+        }
+        return slots.toArray(new String[0]);
+    }
+
     private void createUIComponents() {
-        lblLogo = UITheme.createHeaderLogoLabel(getClass(), UITheme.LOGO_HORIZONTAL_ASSET, 34);
+        headerBar = new UITheme.HeaderBarPanel();
+        lblLogo = UITheme.createHeaderLogoLabel(getClass(), UITheme.LOGO_HORIZONTAL_ASSET, UITheme.HEADER_LOGO_HEIGHT);
+        btnLogout = UITheme.createLogoutButton();
+        scrollContentPanel = new UITheme.ScrollableDarkPanel(640, 500, true, true);
 
-        pillMembers = new UITheme.StatPillLabel("Members: 0");
-        pillTrainers = new UITheme.StatPillLabel("Trainers: 0");
-        pillRevenue = new UITheme.StatPillLabel("Total Revenue: PHP 0.00");
+        cardMembers = new UITheme.SolidCard();
+        cardTrainers = new UITheme.SolidCard();
+        cardRevenue = new UITheme.SolidCard();
 
-        tabMembers = new UITheme.DarkGlassCard();
-        tabTrainers = new UITheme.DarkGlassCard();
-        tabPlans = new UITheme.DarkGlassCard();
-        tabPayments = new UITheme.DarkGlassCard();
+        tabMembers = new UITheme.SolidCard();
+        tabTrainers = new UITheme.SolidCard();
+        tabPlans = new UITheme.SolidCard();
+        tabPayments = new UITheme.SolidCard();
 
-        btnRemoveMember = createDangerPillButton("Remove Member");
-        btnToggleStatus = createSecondaryPillButton("Toggle Active/Inactive");
-        btnAddMember = createPrimaryPillButton("Add Member");
+        btnRemoveMember = UITheme.createDangerButton("REMOVE MEMBER", 164, 40);
+        btnToggleStatus = UITheme.createSecondaryButton("TOGGLE ACTIVE / INACTIVE", 210, 40);
 
-        btnRemoveTrainer = createDangerPillButton("Remove Trainer");
-        btnEditSchedule = createSecondaryPillButton("Edit Schedule");
-        btnCreateSession = createSecondaryPillButton("Create Session");
-        btnAddTrainer = createPrimaryPillButton("Add Trainer");
+        btnRemoveTrainer = UITheme.createDangerButton("REMOVE TRAINER", 164, 40);
+        btnEditSchedule = UITheme.createSecondaryButton("EDIT SCHEDULE", 156, 40);
+        btnAddTrainer = UITheme.createPrimaryButton("ADD TRAINER", 156, 40);
 
-        btnDeletePlan = createDangerPillButton("Delete Plan");
-        btnEditPrice = createSecondaryPillButton("Edit Price");
-        btnAddPlan = createPrimaryPillButton("Add Plan");
+        btnDeletePlan = UITheme.createDangerButton("DELETE PLAN", 156, 40);
+        btnEditPrice = UITheme.createSecondaryButton("EDIT PRICE", 156, 40);
+        btnAddPlan = UITheme.createPrimaryButton("ADD PLAN", 156, 40);
 
-        btnGenerateReport = new UITheme.GradientButton(
-                "Generate Summary Report",
-                UITheme.ELECTRIC_BLUE,
-                UITheme.ELECTRIC_BLUE_DARK,
-                42,
-                230,
-                PILL_ARC
-        );
-        btnLogout = new UITheme.OutlineAccentButton(
-                "Logout",
-                UITheme.LOGOUT_BORDER,
-                UITheme.TEXT_WHITE,
-                40,
-                136,
-                1.1f,
-                40
-        );
-    }
-
-    private static JButton createPrimaryPillButton(String text) {
-        return new UITheme.GradientButton(
-                text,
-                UITheme.ELECTRIC_BLUE,
-                UITheme.ELECTRIC_BLUE_DARK,
-                42,
-                160,
-                PILL_ARC
-        );
-    }
-
-    private static JButton createDangerPillButton(String text) {
-        return new UITheme.GradientButton(
-                text,
-                DANGER_GRADIENT_START,
-                DANGER_GRADIENT_END,
-                42,
-                160,
-                PILL_ARC
-        );
-    }
-
-    private static JButton createSecondaryPillButton(String text) {
-        return new UITheme.OutlineAccentButton(
-                text,
-                UITheme.LOGOUT_BORDER,
-                UITheme.TEXT_WHITE,
-                42,
-                160,
-                1.1f,
-                PILL_ARC
-        );
+        btnGenerateReport = UITheme.createPrimaryButton("GENERATE SUMMARY REPORT", 230, 40);
     }
 
     private void applyTheme() {
         mainPanel.setBackground(UITheme.BG_NAVY);
+        UITheme.styleDarkScrollPane(dashboardScrollPane, false);
+        dashboardScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 
         lblTitle.setFont(UITheme.FONT_PORTAL_TITLE);
         lblTitle.setForeground(UITheme.TEXT_WHITE);
-
-        // Mirror top-left logo width on the right so lblTitle stays mathematically centered
-        if (lblLogo != null && lblLogoBalance != null) {
-            Dimension logoSize = lblLogo.getPreferredSize();
-            Dimension balanceSize = new Dimension(logoSize.width, 1);
-            lblLogoBalance.setPreferredSize(balanceSize);
-            lblLogoBalance.setMinimumSize(balanceSize);
-        }
+        lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
 
         lblReportSummary.setFont(new Font("Segoe UI", Font.BOLD, 15));
         lblReportSummary.setForeground(UITheme.ACCENT_YELLOW);
@@ -192,46 +164,39 @@ public class AdminDashboard extends JFrame {
     private void setupTables() {
         membersModel = readOnlyModel(new Object[]{"User ID", "Name", "Email", "Plan", "Expiry Date", "Status"});
         tblMembers.setModel(membersModel);
-        styleAdminTable(tblMembers, membersScrollPane, 5);
+        UITheme.styleDarkTable(tblMembers, membersScrollPane, 5);
 
-        trainersModel = readOnlyModel(new Object[]{"User ID", "Trainer ID", "Name", "Specialization", "Schedule"});
+        trainersModel = readOnlyModel(new Object[]{"User ID", "Name", "Specialization", "Schedule"});
         tblTrainers.setModel(trainersModel);
-        styleAdminTable(tblTrainers, trainersScrollPane, -1);
+        UITheme.styleDarkTable(tblTrainers, trainersScrollPane, -1);
 
         plansModel = readOnlyModel(new Object[]{"Plan ID", "Plan Name", "Price (PHP)", "Duration (Months)", "Description"});
         tblPlans.setModel(plansModel);
-        styleAdminTable(tblPlans, plansScrollPane, -1);
+        UITheme.styleDarkTable(tblPlans, plansScrollPane, -1);
+        tblPlans.getColumnModel().getColumn(0).setPreferredWidth(80);
+        tblPlans.getColumnModel().getColumn(1).setPreferredWidth(160);
+        tblPlans.getColumnModel().getColumn(2).setPreferredWidth(120);
+        tblPlans.getColumnModel().getColumn(3).setPreferredWidth(140);
+        tblPlans.getColumnModel().getColumn(4).setPreferredWidth(480);
 
         paymentsModel = readOnlyModel(new Object[]{"Payment ID", "Member", "Plan", "Amount (PHP)", "Method", "Date", "Status"});
         tblPayments.setModel(paymentsModel);
-        styleAdminTable(tblPayments, paymentsScrollPane, 6);
-    }
-
-    private static void styleAdminTable(JTable table, JScrollPane scrollPane, int statusColumnIndex) {
-        UITheme.styleDarkTable(table, scrollPane, statusColumnIndex);
-        if (scrollPane != null) {
-            // Let the outer DarkGlassCard provide the rounded border; keep a clean bottom hairline above buttons
-            scrollPane.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, UITheme.DIVIDER_COLOR));
-            scrollPane.setOpaque(false);
-            scrollPane.getViewport().setBackground(UITheme.SURFACE_DARK);
-        }
+        UITheme.styleDarkTable(tblPayments, paymentsScrollPane, 6);
     }
 
     private void setupListeners() {
         btnRemoveMember.addActionListener(e -> handleRemoveMember());
         btnToggleStatus.addActionListener(e -> toggleMemberStatus());
-        btnAddMember.addActionListener(e -> handleAddMember());
 
         btnRemoveTrainer.addActionListener(e -> handleRemoveTrainer());
         btnEditSchedule.addActionListener(e -> editTrainerSchedule());
-        btnCreateSession.addActionListener(e -> handleCreateSession());
         btnAddTrainer.addActionListener(e -> handleAddTrainer());
 
         btnDeletePlan.addActionListener(e -> handleRemovePlan());
         btnEditPrice.addActionListener(e -> editPlanPrice());
         btnAddPlan.addActionListener(e -> handleAddPlan());
 
-        btnGenerateReport.addActionListener(e -> UITheme.showMessageDialog(
+        btnGenerateReport.addActionListener(e -> DialogTheme.showMessage(
                 this,
                 lblReportSummary.getText()
                         + "\nMembers: " + manager.getMembers().size()
@@ -251,8 +216,6 @@ public class AdminDashboard extends JFrame {
             lblTitle.setText("Admin Control Panel - System Admin");
         }
     }
-
-    // --- Table Refresh & Summary ---
 
     private void reloadAll() {
         loadMembers();
@@ -277,7 +240,7 @@ public class AdminDashboard extends JFrame {
         trainersModel.setRowCount(0);
         for (Trainer t : manager.getTrainers()) {
             trainersModel.addRow(new Object[]{
-                    t.getUserID(), t.getTrainerID(), t.getName(),
+                    t.getUserID(), t.getName(),
                     t.getSpecialization(), t.getSchedule()
             });
         }
@@ -312,9 +275,9 @@ public class AdminDashboard extends JFrame {
         int memberCount = manager.getMembers().size();
         int trainerCount = manager.getTrainers().size();
 
-        pillMembers.setText("Members: " + memberCount);
-        pillTrainers.setText("Trainers: " + trainerCount);
-        pillRevenue.setText("Total Revenue: " + totalFmt);
+        lblMembersValue.setText(String.valueOf(memberCount));
+        lblTrainersValue.setText(String.valueOf(trainerCount));
+        lblRevenueValue.setText(totalFmt);
 
         lblSubtitle.setText("Members: " + memberCount
                 + "   |   Trainers: " + trainerCount
@@ -325,7 +288,7 @@ public class AdminDashboard extends JFrame {
 
     private boolean requireSelection(JTable table, String label) {
         if (table.getSelectedRow() == -1) {
-            UITheme.showMessageDialog(this, "Please select a " + label + " first.",
+            DialogTheme.showMessage(this, "Please select a " + label + " first.",
                     "Selection Required", JOptionPane.WARNING_MESSAGE);
             return false;
         }
@@ -333,54 +296,26 @@ public class AdminDashboard extends JFrame {
     }
 
     private boolean confirmRemoval(String label) {
-        return UITheme.showConfirmDialog(this, "Remove selected " + label + "?",
+        return DialogTheme.showConfirm(this, "Remove selected " + label + "?",
                 "Confirm Removal", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
     }
 
-    private void handleAddMember() {
-        List<MembershipPlan> plans = manager.getPlans();
-        if (plans.isEmpty()) {
-            UITheme.showMessageDialog(this, "Create a membership plan first.",
-                    "No Plans", JOptionPane.WARNING_MESSAGE);
+    private void handleRemoveMember() {
+        if (!requireSelection(tblMembers, "member")) {
             return;
         }
-
-        String name = UITheme.showInputDialog(this, "Member Full Name:");
-        if (name == null || name.trim().isEmpty()) return;
-        String email = UITheme.showInputDialog(this, "Member Email:");
-        if (email == null || email.trim().isEmpty()) return;
-
-        JComboBox<MembershipPlan> planBox = new JComboBox<>(plans.toArray(new MembershipPlan[0]));
-        planBox.setRenderer((list, value, index, sel, focus) ->
-                new JLabel(value == null ? "" : value.getPlanName()));
-        int choice = UITheme.showConfirmDialog(this, planBox, "Select Plan",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
-        if (choice != JOptionPane.OK_OPTION) return;
-        MembershipPlan plan = (MembershipPlan) planBox.getSelectedItem();
-        if (plan == null) return;
-
-        try {
-            String id = manager.generateUserID();
-            manager.addMember(id, name.trim(), email.trim(), "pass123", plan, "Active");
-            reloadAll();
-            UITheme.showMessageDialog(this,
-                    "Member registered successfully!\n\nUser ID: " + id + "\nDefault Password: " + "pass123",
-                    "Member Added", JOptionPane.INFORMATION_MESSAGE);
-        } catch (DuplicateUserException | IllegalArgumentException ex) {
-            UITheme.showMessageDialog(this, ex.getMessage(), "Could Not Add Member", JOptionPane.ERROR_MESSAGE);
+        if (!confirmRemoval("member")) {
+            return;
         }
-    }
-
-    private void handleRemoveMember() {
-        if (!requireSelection(tblMembers, "member")) return;
-        if (!confirmRemoval("member")) return;
         String userId = membersModel.getValueAt(tblMembers.getSelectedRow(), 0).toString();
         manager.removeMember(userId);
         reloadAll();
     }
 
     private void toggleMemberStatus() {
-        if (!requireSelection(tblMembers, "member")) return;
+        if (!requireSelection(tblMembers, "member")) {
+            return;
+        }
         int row = tblMembers.getSelectedRow();
         String userId = membersModel.getValueAt(row, 0).toString();
         manager.toggleMemberStatus(userId);
@@ -389,84 +324,64 @@ public class AdminDashboard extends JFrame {
     }
 
     private void handleAddTrainer() {
-        String name = UITheme.showInputDialog(this, "Trainer Full Name:");
-        if (name == null || name.trim().isEmpty()) return;
-        String defaultEmail = name.trim().toLowerCase().replaceAll("\\s+", ".") + "@gym.com";
-        String email = UITheme.showInputDialog(this, "Trainer Email:", defaultEmail);
-        if (email == null || email.trim().isEmpty()) return;
-        String spec = UITheme.showInputDialog(this, "Specialization:", "General Fitness");
-        if (spec == null || spec.trim().isEmpty()) return;
+        String name = DialogTheme.showInput(this, "Trainer Full Name:");
+        if (name == null || name.trim().isEmpty()) {
+            return;
+        }
+        String defaultEmail = name.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", ".") + "@gym.com";
+        String email = DialogTheme.showInput(this, "Trainer Email:", defaultEmail);
+        if (email == null || email.trim().isEmpty()) {
+            return;
+        }
+        String spec = DialogTheme.showInput(this, "Specialization:", "General Fitness");
+        if (spec == null || spec.trim().isEmpty()) {
+            return;
+        }
+
+        String schedule = showSchedulePickerDialog("Set Trainer Schedule", "MWF 9:00 AM - 5:00 PM");
+        if (schedule == null) {
+            return;
+        }
 
         try {
             String id = manager.generateUserID();
-            manager.addTrainer(id, name.trim(), email.trim(), "train123", spec.trim(), "MWF 9AM-5PM");
+            manager.addTrainer(id, name.trim(), email.trim(), "train123", spec.trim(), schedule);
             reloadAll();
-            UITheme.showMessageDialog(this,
-                    "Trainer added successfully!\n\nUser ID: " + id + "\nEmail: " + email.trim() + "\nDefault Password: " + "train123",
+            DialogTheme.showMessage(this,
+                    "Trainer added successfully!\n\nUser ID: " + id
+                            + "\nEmail: " + email.trim()
+                            + "\nSchedule: " + schedule
+                            + "\nDefault Password: " + "train123",
                     "Trainer Added", JOptionPane.INFORMATION_MESSAGE);
         } catch (DuplicateUserException | IllegalArgumentException ex) {
-            UITheme.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void handleCreateSession() {
-        if (!requireSelection(tblTrainers, "trainer")) return;
-        String trainerUserID = trainersModel.getValueAt(tblTrainers.getSelectedRow(), 0).toString();
-        User u = manager.findUserById(trainerUserID);
-        if (!(u instanceof Trainer trainer)) return;
-
-        JTextField tfType = new JTextField(trainer.getSpecialization());
-        JTextField tfDate = new JTextField(LocalDate.now().plusDays(1).atTime(9, 0).format(DATE_TIME_FMT));
-        JTextField tfCap = new JTextField("15");
-
-        JPanel form = new JPanel(new GridLayout(0, 2, 8, 6));
-        form.add(new JLabel("Trainer:"));
-        form.add(new JLabel(trainer.getName()));
-        form.add(new JLabel("Session Type:"));
-        form.add(tfType);
-        form.add(new JLabel("Date & Time (yyyy-MM-dd HH:mm):"));
-        form.add(tfDate);
-        form.add(new JLabel("Max Capacity:"));
-        form.add(tfCap);
-
-        int result = UITheme.showConfirmDialog(this, form, "Create Training Session",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (result != JOptionPane.OK_OPTION) return;
-
-        try {
-            LocalDateTime dateTime = LocalDateTime.parse(tfDate.getText().trim(), DATE_TIME_FMT);
-            int capacity = Integer.parseInt(tfCap.getText().trim());
-            String type = tfType.getText().trim();
-            if (type.isEmpty()) throw new IllegalArgumentException("Session type cannot be empty.");
-
-            Session created = manager.createSession(trainer, dateTime, type, capacity);
-            UITheme.showMessageDialog(this,
-                    "Created session SES-" + created.getSessionID() + " for " + trainer.getName() + ".",
-                    "Session Created", JOptionPane.INFORMATION_MESSAGE);
-        } catch (DateTimeParseException ex) {
-            UITheme.showMessageDialog(this, "Use date format yyyy-MM-dd HH:mm (e.g. 2026-11-23 09:00).",
-                    "Invalid Date", JOptionPane.ERROR_MESSAGE);
-        } catch (IllegalArgumentException ex) {
-            UITheme.showMessageDialog(this, ex.getMessage(), "Invalid Input", JOptionPane.ERROR_MESSAGE);
+            DialogTheme.showMessage(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void handleRemoveTrainer() {
-        if (!requireSelection(tblTrainers, "trainer")) return;
-        if (!confirmRemoval("trainer")) return;
+        if (!requireSelection(tblTrainers, "trainer")) {
+            return;
+        }
+        if (!confirmRemoval("trainer")) {
+            return;
+        }
         String userId = trainersModel.getValueAt(tblTrainers.getSelectedRow(), 0).toString();
         manager.removeTrainer(userId);
         reloadAll();
     }
 
     private void editTrainerSchedule() {
-        if (!requireSelection(tblTrainers, "trainer")) return;
+        if (!requireSelection(tblTrainers, "trainer")) {
+            return;
+        }
         int row = tblTrainers.getSelectedRow();
         String userId = trainersModel.getValueAt(row, 0).toString();
         User u = manager.findUserById(userId);
-        if (!(u instanceof Trainer t)) return;
+        if (!(u instanceof Trainer t)) {
+            return;
+        }
 
-        String updated = UITheme.showInputDialog(this, "New Schedule:", t.getSchedule());
+        String updated = showSchedulePickerDialog("Edit Schedule - " + t.getName(), t.getSchedule());
         if (updated != null && !updated.trim().isEmpty()) {
             manager.updateTrainerSchedule(userId, updated.trim());
             reloadAll();
@@ -474,64 +389,597 @@ public class AdminDashboard extends JFrame {
         }
     }
 
+    private String showSchedulePickerDialog(String dialogTitle, String initialSchedule) {
+        ParsedSchedule parsed = parseSchedule(initialSchedule);
+
+        boolean[] selectedDays = parsed.days.clone();
+        int startIndex = parsed.startIndex;
+        int endIndex = parsed.endIndex;
+
+        while (true) {
+            JPanel container = new JPanel();
+            container.setLayout(new BoxLayout(container, BoxLayout.Y_AXIS));
+            container.setOpaque(false);
+            container.setBorder(new EmptyBorder(4, 2, 4, 2));
+
+            JPanel daysHeader = new JPanel(new BorderLayout(12, 0));
+            daysHeader.setOpaque(false);
+            daysHeader.setAlignmentX(Component.LEFT_ALIGNMENT);
+            daysHeader.add(new JLabel("Working Days"), BorderLayout.WEST);
+
+            JPanel presetRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+            presetRow.setOpaque(false);
+            JButton btnMwf = createPresetChip("MWF");
+            JButton btnTths = createPresetChip("TThS");
+            JButton btnWeekdays = createPresetChip("Mon-Fri");
+            JButton btnDaily = createPresetChip("Daily");
+            presetRow.add(btnMwf);
+            presetRow.add(btnTths);
+            presetRow.add(btnWeekdays);
+            presetRow.add(btnDaily);
+            daysHeader.add(presetRow, BorderLayout.EAST);
+
+            JPanel daysGrid = new JPanel(new GridLayout(1, 7, 6, 0));
+            daysGrid.setOpaque(false);
+            daysGrid.setAlignmentX(Component.LEFT_ALIGNMENT);
+            DayTogglePill[] dayPills = new DayTogglePill[7];
+            for (int i = 0; i < 7; i++) {
+                dayPills[i] = new DayTogglePill(DAY_LABELS[i], selectedDays[i]);
+                daysGrid.add(dayPills[i]);
+            }
+
+            JComboBox<String> cmbStart = new JComboBox<>(TIME_SLOTS);
+            UITheme.styleDarkComboBox(cmbStart);
+            cmbStart.setPreferredSize(new Dimension(180, 40));
+            cmbStart.setMinimumSize(new Dimension(140, 40));
+            cmbStart.setSelectedIndex(startIndex);
+
+            JComboBox<String> cmbEnd = new JComboBox<>(TIME_SLOTS);
+            UITheme.styleDarkComboBox(cmbEnd);
+            cmbEnd.setPreferredSize(new Dimension(180, 40));
+            cmbEnd.setMinimumSize(new Dimension(140, 40));
+            cmbEnd.setSelectedIndex(endIndex);
+
+            JPanel startCol = new JPanel(new BorderLayout(0, 6));
+            startCol.setOpaque(false);
+            startCol.add(new JLabel("Start Time"), BorderLayout.NORTH);
+            startCol.add(cmbStart, BorderLayout.CENTER);
+
+            JPanel endCol = new JPanel(new BorderLayout(0, 6));
+            endCol.setOpaque(false);
+            endCol.add(new JLabel("End Time"), BorderLayout.NORTH);
+            endCol.add(cmbEnd, BorderLayout.CENTER);
+
+            JPanel timeRow = new JPanel(new GridLayout(1, 2, 16, 0));
+            timeRow.setOpaque(false);
+            timeRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+            timeRow.add(startCol);
+            timeRow.add(endCol);
+
+            SchedulePreviewBanner previewBanner = new SchedulePreviewBanner();
+            previewBanner.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            Runnable refreshPreview = () -> {
+                boolean[] curDays = new boolean[7];
+                boolean anyDay = false;
+                for (int i = 0; i < 7; i++) {
+                    curDays[i] = dayPills[i].isSelected();
+                    anyDay |= curDays[i];
+                }
+                int sIdx = cmbStart.getSelectedIndex();
+                int eIdx = cmbEnd.getSelectedIndex();
+                if (!anyDay) {
+                    previewBanner.setPreview("Select at least one working day", true);
+                } else if (eIdx <= sIdx) {
+                    previewBanner.setPreview("End time must be after start time", true);
+                } else {
+                    previewBanner.setPreview(
+                            formatSchedule(curDays, TIME_SLOTS[sIdx], TIME_SLOTS[eIdx]),
+                            false
+                    );
+                }
+            };
+
+            for (DayTogglePill pill : dayPills) {
+                pill.addActionListener(e -> refreshPreview.run());
+            }
+            cmbStart.addActionListener(e -> refreshPreview.run());
+            cmbEnd.addActionListener(e -> refreshPreview.run());
+
+            btnMwf.addActionListener(e -> {
+                applyPreset(dayPills, new boolean[]{true, false, true, false, true, false, false});
+                refreshPreview.run();
+            });
+            btnTths.addActionListener(e -> {
+                applyPreset(dayPills, new boolean[]{false, true, false, true, false, true, false});
+                refreshPreview.run();
+            });
+            btnWeekdays.addActionListener(e -> {
+                applyPreset(dayPills, new boolean[]{true, true, true, true, true, false, false});
+                refreshPreview.run();
+            });
+            btnDaily.addActionListener(e -> {
+                applyPreset(dayPills, new boolean[]{true, true, true, true, true, true, true});
+                refreshPreview.run();
+            });
+
+            refreshPreview.run();
+
+            container.add(daysHeader);
+            container.add(Box.createVerticalStrut(8));
+            container.add(daysGrid);
+            container.add(Box.createVerticalStrut(14));
+            container.add(timeRow);
+            container.add(Box.createVerticalStrut(14));
+            container.add(previewBanner);
+
+            int choice = DialogTheme.showConfirm(
+                    this,
+                    container,
+                    dialogTitle,
+                    JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.PLAIN_MESSAGE
+            );
+            if (choice != JOptionPane.OK_OPTION) {
+                return null;
+            }
+
+            boolean anySelected = false;
+            for (int i = 0; i < 7; i++) {
+                selectedDays[i] = dayPills[i].isSelected();
+                anySelected |= selectedDays[i];
+            }
+            startIndex = cmbStart.getSelectedIndex();
+            endIndex = cmbEnd.getSelectedIndex();
+
+            if (!anySelected) {
+                DialogTheme.showMessage(
+                        this,
+                        "Please select at least one working day.",
+                        "Invalid Schedule",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                continue;
+            }
+            if (endIndex <= startIndex) {
+                DialogTheme.showMessage(
+                        this,
+                        "End time must be later than start time.",
+                        "Invalid Schedule",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                continue;
+            }
+            return formatSchedule(selectedDays, TIME_SLOTS[startIndex], TIME_SLOTS[endIndex]);
+        }
+    }
+
+    private static void applyPreset(DayTogglePill[] pills, boolean[] mask) {
+        for (int i = 0; i < pills.length && i < mask.length; i++) {
+            pills[i].setSelected(mask[i]);
+        }
+    }
+
+    private static JButton createPresetChip(String text) {
+        return new JButton(text) {
+            private boolean hovered = false;
+
+            {
+                setFont(new Font("Segoe UI", Font.BOLD, 11));
+                setForeground(UITheme.TEXT_SLATE);
+                setOpaque(false);
+                setContentAreaFilled(false);
+                setBorderPainted(false);
+                setFocusPainted(false);
+                setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+                setMargin(new Insets(0, 0, 0, 0));
+                addMouseListener(new MouseAdapter() {
+                    @Override
+                    public void mouseEntered(MouseEvent e) {
+                        hovered = true;
+                        repaint();
+                    }
+
+                    @Override
+                    public void mouseExited(MouseEvent e) {
+                        hovered = false;
+                        repaint();
+                    }
+                });
+            }
+
+            @Override
+            public Dimension getPreferredSize() {
+                FontMetrics fm = getFontMetrics(getFont());
+                return new Dimension(fm.stringWidth(getText()) + 18, 26);
+            }
+
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+                int w = getWidth();
+                int h = getHeight();
+                RoundRectangle2D shape = new RoundRectangle2D.Double(0.5, 0.5, w - 1, h - 1, UITheme.CORNER_ARC, UITheme.CORNER_ARC);
+                g2.setColor(hovered ? UITheme.SECONDARY_HOVER : UITheme.SECONDARY_BG);
+                g2.fill(shape);
+                g2.setStroke(new BasicStroke(1f));
+                g2.setColor(hovered ? UITheme.ELECTRIC_BLUE : UITheme.SECONDARY_BORDER);
+                g2.draw(shape);
+
+                g2.setFont(getFont());
+                g2.setColor(hovered ? UITheme.TEXT_WHITE : UITheme.TEXT_SLATE);
+                FontMetrics fm = g2.getFontMetrics();
+                int tx = (w - fm.stringWidth(getText())) / 2;
+                int ty = (h - fm.getHeight()) / 2 + fm.getAscent();
+                g2.drawString(getText(), tx, ty);
+                g2.dispose();
+            }
+        };
+    }
+
+    private static final class DayTogglePill extends JToggleButton {
+        private boolean hovered = false;
+
+        DayTogglePill(String label, boolean initiallySelected) {
+            super(label, initiallySelected);
+            setFont(new Font("Segoe UI", Font.BOLD, 13));
+            setOpaque(false);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setFocusPainted(false);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setPreferredSize(new Dimension(60, 40));
+            setMinimumSize(new Dimension(52, 40));
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    hovered = true;
+                    repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    hovered = false;
+                    repaint();
+                }
+            });
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+            int w = getWidth();
+            int h = getHeight();
+            RoundRectangle2D shape = new RoundRectangle2D.Double(0.5, 0.5, w - 1, h - 1, UITheme.CORNER_ARC, UITheme.CORNER_ARC);
+
+            if (isSelected()) {
+                g2.setColor(UITheme.PRIMARY_BLUE);
+                g2.fill(shape);
+                g2.setStroke(new BasicStroke(1f));
+                g2.setColor(UITheme.PRIMARY_BLUE);
+                g2.draw(shape);
+            } else {
+                g2.setColor(hovered ? UITheme.SECONDARY_BG : UITheme.INPUT_BG);
+                g2.fill(shape);
+                g2.setStroke(new BasicStroke(1f));
+                g2.setColor(hovered ? UITheme.ELECTRIC_BLUE : UITheme.INPUT_BORDER);
+                g2.draw(shape);
+            }
+
+            g2.setFont(getFont());
+            g2.setColor(isSelected() ? UITheme.TEXT_WHITE : (hovered ? UITheme.TEXT_LIGHT : UITheme.TEXT_SLATE));
+            FontMetrics fm = g2.getFontMetrics();
+            int tx = (w - fm.stringWidth(getText())) / 2;
+            int ty = (h - fm.getHeight()) / 2 + fm.getAscent();
+            g2.drawString(getText(), tx, ty);
+            g2.dispose();
+        }
+    }
+
+    private static final class SchedulePreviewBanner extends UITheme.SolidCard {
+        private String previewText = "";
+        private boolean isError = false;
+
+        SchedulePreviewBanner() {
+            super(UITheme.BG_NAVY, UITheme.INPUT_BORDER);
+            setPreferredSize(new Dimension(450, 58));
+            setMinimumSize(new Dimension(360, 58));
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, 58));
+        }
+
+        void setPreview(String text, boolean error) {
+            this.previewText = text != null ? text : "";
+            this.isError = error;
+            repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+            g2.setFont(UITheme.FONT_METRIC_LABEL);
+            g2.setColor(UITheme.TEXT_SLATE);
+            g2.drawString("SCHEDULE PREVIEW", 16, 21);
+
+            g2.setFont(new Font("Segoe UI", Font.BOLD, 15));
+            g2.setColor(isError ? UITheme.STATUS_RED_TEXT : UITheme.ACCENT_YELLOW);
+            g2.drawString(previewText, 16, 44);
+            g2.dispose();
+        }
+    }
+
+    private static final class ParsedSchedule {
+        final boolean[] days;
+        final int startIndex;
+        final int endIndex;
+
+        ParsedSchedule(boolean[] days, int startIndex, int endIndex) {
+            this.days = days;
+            this.startIndex = startIndex;
+            this.endIndex = endIndex;
+        }
+    }
+
+    private static ParsedSchedule parseSchedule(String raw) {
+        boolean[] days = new boolean[7];
+        int startIndex = findTimeSlotIndex("8:00 AM", 6);
+        int endIndex = findTimeSlotIndex("5:00 PM", 24);
+
+        if (raw == null || raw.isBlank()) {
+            days[0] = days[2] = days[4] = true;
+            return new ParsedSchedule(days, startIndex, endIndex);
+        }
+
+        String daysPart = raw;
+        Matcher m = TIME_RANGE_PATTERN.matcher(raw);
+        if (m.find()) {
+            int parsedStart = findTimeSlotIndex(normalizeTimeToken(m.group(1)), -1);
+            int parsedEnd = findTimeSlotIndex(normalizeTimeToken(m.group(2)), -1);
+            if (parsedStart >= 0) {
+                startIndex = parsedStart;
+            }
+            if (parsedEnd >= 0) {
+                endIndex = parsedEnd;
+            }
+            daysPart = (raw.substring(0, m.start()) + " " + raw.substring(m.end())).trim();
+        }
+
+        String lower = daysPart.toLowerCase(Locale.ROOT);
+        boolean matchedAnyDay = false;
+
+        if (lower.contains("daily") || lower.contains("everyday") || lower.contains("mon-sun")) {
+            for (int i = 0; i < 7; i++) {
+                days[i] = true;
+            }
+            matchedAnyDay = true;
+        } else if (lower.contains("mon-sat")) {
+            for (int i = 0; i < 6; i++) {
+                days[i] = true;
+            }
+            matchedAnyDay = true;
+        } else if (lower.contains("mon-fri") || lower.contains("weekdays")) {
+            for (int i = 0; i < 5; i++) {
+                days[i] = true;
+            }
+            matchedAnyDay = true;
+        } else if (lower.contains("sat-sun") || lower.contains("weekends")) {
+            days[5] = days[6] = true;
+            matchedAnyDay = true;
+        } else {
+            String[] threeLetter = {"mon", "tue", "wed", "thu", "fri", "sat", "sun"};
+            for (int i = 0; i < threeLetter.length; i++) {
+                if (lower.contains(threeLetter[i])) {
+                    days[i] = true;
+                    matchedAnyDay = true;
+                }
+            }
+            if (!matchedAnyDay) {
+                String compact = daysPart.replaceAll("[\\s,/]+", "");
+                for (int i = 0; i < compact.length(); i++) {
+                    String two = (i + 1 < compact.length())
+                            ? compact.substring(i, i + 2).toLowerCase(Locale.ROOT)
+                            : "";
+                    if ("th".equals(two)) {
+                        days[3] = true;
+                        matchedAnyDay = true;
+                        i++;
+                        continue;
+                    }
+                    if ("su".equals(two)) {
+                        days[6] = true;
+                        matchedAnyDay = true;
+                        i++;
+                        continue;
+                    }
+                    char c = Character.toLowerCase(compact.charAt(i));
+                    switch (c) {
+                        case 'm' -> {
+                            days[0] = true;
+                            matchedAnyDay = true;
+                        }
+                        case 't' -> {
+                            days[1] = true;
+                            matchedAnyDay = true;
+                        }
+                        case 'w' -> {
+                            days[2] = true;
+                            matchedAnyDay = true;
+                        }
+                        case 'f' -> {
+                            days[4] = true;
+                            matchedAnyDay = true;
+                        }
+                        case 's' -> {
+                            days[5] = true;
+                            matchedAnyDay = true;
+                        }
+                        default -> {
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!matchedAnyDay) {
+            days[0] = days[2] = days[4] = true;
+        }
+        if (endIndex <= startIndex && startIndex + 2 < TIME_SLOTS.length) {
+            endIndex = startIndex + 2;
+        }
+        return new ParsedSchedule(days, startIndex, endIndex);
+    }
+
+    private static String normalizeTimeToken(String token) {
+        if (token == null) {
+            return "";
+        }
+        String cleaned = token.trim().toUpperCase(Locale.ROOT).replaceAll("\\s+", "");
+        String period = cleaned.endsWith("AM") ? "AM" : (cleaned.endsWith("PM") ? "PM" : "");
+        if (period.isEmpty()) {
+            return "";
+        }
+        String numPart = cleaned.substring(0, cleaned.length() - 2);
+        String[] parts = numPart.split(":");
+        try {
+            int hour = Integer.parseInt(parts[0]);
+            int minute = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
+            minute = (minute >= 15 && minute < 45) ? 30 : 0;
+            return String.format("%d:%02d %s", hour, minute, period);
+        } catch (NumberFormatException ex) {
+            return "";
+        }
+    }
+
+    private static int findTimeSlotIndex(String normalized, int fallback) {
+        for (int i = 0; i < TIME_SLOTS.length; i++) {
+            if (TIME_SLOTS[i].equalsIgnoreCase(normalized)) {
+                return i;
+            }
+        }
+        return fallback;
+    }
+
+    private static String formatSchedule(boolean[] days, String startTime, String endTime) {
+        String daysLabel;
+        if (matchesMask(days, true, true, true, true, true, true, true)) {
+            daysLabel = "Daily";
+        } else if (matchesMask(days, true, true, true, true, true, true, false)) {
+            daysLabel = "Mon-Sat";
+        } else if (matchesMask(days, true, true, true, true, true, false, false)) {
+            daysLabel = "Mon-Fri";
+        } else if (matchesMask(days, true, false, true, false, true, false, false)) {
+            daysLabel = "MWF";
+        } else if (matchesMask(days, false, true, false, true, false, true, false)) {
+            daysLabel = "TThS";
+        } else if (matchesMask(days, false, true, false, true, false, false, false)) {
+            daysLabel = "TTh";
+        } else if (matchesMask(days, false, false, false, false, false, true, true)) {
+            daysLabel = "Sat-Sun";
+        } else {
+            List<String> selected = new ArrayList<>();
+            for (int i = 0; i < DAY_LABELS.length; i++) {
+                if (days[i]) {
+                    selected.add(DAY_LABELS[i]);
+                }
+            }
+            daysLabel = String.join(", ", selected);
+        }
+        return daysLabel + " " + startTime + " - " + endTime;
+    }
+
+    private static boolean matchesMask(boolean[] days, boolean... expected) {
+        if (days.length != expected.length) {
+            return false;
+        }
+        for (int i = 0; i < expected.length; i++) {
+            if (days[i] != expected[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private void handleAddPlan() {
-        String name = UITheme.showInputDialog(this, "Plan Name:");
-        if (name == null || name.trim().isEmpty()) return;
-        String priceStr = UITheme.showInputDialog(this, "Price (PHP):", "1500");
-        if (priceStr == null) return;
-        String monthsStr = UITheme.showInputDialog(this, "Duration (Months):", "1");
-        if (monthsStr == null) return;
-        String desc = UITheme.showInputDialog(this, "Description:", "Custom plan");
-        if (desc == null) return;
+        String name = DialogTheme.showInput(this, "Plan Name:");
+        if (name == null || name.trim().isEmpty()) {
+            return;
+        }
+        String priceStr = DialogTheme.showInput(this, "Price (PHP):", "1500");
+        if (priceStr == null) {
+            return;
+        }
+        String monthsStr = DialogTheme.showInput(this, "Duration (Months):", "1");
+        if (monthsStr == null) {
+            return;
+        }
+        String desc = DialogTheme.showInput(this, "Description:", "Custom plan");
+        if (desc == null) {
+            return;
+        }
 
         try {
             double price = Double.parseDouble(priceStr.trim());
             int months = Integer.parseInt(monthsStr.trim());
-            if (price < 0 || months <= 0) throw new NumberFormatException();
+            if (price < 0 || months <= 0) {
+                throw new NumberFormatException();
+            }
 
             manager.addPlan(name.trim(), price, months, desc.trim());
             reloadAll();
         } catch (IllegalArgumentException ex) {
-            UITheme.showMessageDialog(this,
+            DialogTheme.showMessage(this,
                     "Price must be a non-negative number and duration a positive whole number.",
                     "Invalid Input", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void handleRemovePlan() {
-        if (!requireSelection(tblPlans, "plan")) return;
-        if (!confirmRemoval("plan")) return;
+        if (!requireSelection(tblPlans, "plan")) {
+            return;
+        }
+        if (!confirmRemoval("plan")) {
+            return;
+        }
         int planId = Integer.parseInt(plansModel.getValueAt(tblPlans.getSelectedRow(), 0).toString());
         manager.deletePlan(planId);
         reloadAll();
     }
 
     private void editPlanPrice() {
-        if (!requireSelection(tblPlans, "plan")) return;
+        if (!requireSelection(tblPlans, "plan")) {
+            return;
+        }
         int row = tblPlans.getSelectedRow();
-
-        // Grabs the plan directly from the list by index instead of using findPlanById
         MembershipPlan plan = manager.getPlans().get(row);
-
-        String input = UITheme.showInputDialog(this, "New Price (PHP):", plan.getPrice());
+        String input = DialogTheme.showInput(this, "New Price (PHP):", plan.getPrice());
 
         if (input != null && !input.trim().isEmpty()) {
             try {
                 double price = Double.parseDouble(input.trim());
-                if (price < 0) throw new NumberFormatException();
+                if (price < 0) {
+                    throw new NumberFormatException();
+                }
 
                 manager.updatePlanPrice(plan.getPlanID(), price);
                 reloadAll();
                 tblPlans.setRowSelectionInterval(row, row);
             } catch (NumberFormatException ex) {
-                UITheme.showMessageDialog(this, "Please enter a valid non-negative number.",
+                DialogTheme.showMessage(this, "Please enter a valid non-negative number.",
                         "Invalid Price", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
 
     private void handleLogout() {
-        int confirm = UITheme.showConfirmDialog(this, "Are you sure you want to logout?",
+        int confirm = DialogTheme.showConfirm(this, "Are you sure you want to logout?",
                 "Confirm Logout", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
             UITheme.switchFrame(this, new LoginForm());

@@ -1,256 +1,250 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="ui.RegisterForm">
-  <grid id="27dc6" binding="RegisterPanel" custom-create="true" layout-manager="GridLayoutManager" row-count="4" column-count="8" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
-    <margin top="24" left="36" bottom="24" right="36"/>
+  <grid id="27dc6" binding="RegisterPanel" custom-create="true" layout-manager="GridLayoutManager" row-count="2" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
+    <margin top="0" left="0" bottom="0" right="0"/>
     <constraints>
-      <xy x="20" y="20" width="1280" height="771"/>
+      <xy x="20" y="20" width="1280" height="720"/>
     </constraints>
     <properties>
-      <background color="-16118249"/>
+      <background color="-16249318"/>
     </properties>
     <border type="none"/>
     <children>
-      <component id="r1001" class="javax.swing.JLabel" binding="logoLabel" custom-create="true">
+      <grid id="r1000" binding="headerBar" custom-create="true" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
+        <margin top="16" left="32" bottom="16" right="32"/>
         <constraints>
-          <grid row="0" column="0" row-span="1" col-span="8" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <text value=""/>
-        </properties>
-      </component>
-      <vspacer id="d3ee2">
-        <constraints>
-          <grid row="1" column="1" row-span="1" col-span="1" vsize-policy="6" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false"/>
-        </constraints>
-      </vspacer>
-      <hspacer id="71afd">
-        <constraints>
-          <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-      </hspacer>
-      <grid id="18062" binding="cardPanel" custom-create="true" layout-manager="GridLayoutManager" row-count="17" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="4">
-        <margin top="24" left="32" bottom="22" right="32"/>
-        <constraints>
-          <grid row="2" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="0" indent="0" use-parent-layout="false">
-            <minimum-size width="390" height="-1"/>
-            <preferred-size width="424" height="-1"/>
-            <maximum-size width="450" height="-1"/>
+          <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
+            <minimum-size width="-1" height="76"/>
+            <preferred-size width="-1" height="76"/>
           </grid>
+        </constraints>
+        <properties/>
+        <border type="none"/>
+        <children>
+          <component id="r1001" class="javax.swing.JLabel" binding="logoLabel" custom-create="true">
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <text value=""/>
+            </properties>
+          </component>
+        </children>
+      </grid>
+      <scrollpane id="r1010" binding="contentScrollPane">
+        <constraints>
+          <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
         </constraints>
         <properties>
           <opaque value="false"/>
         </properties>
         <border type="none"/>
         <children>
-          <component id="r1002" class="javax.swing.JLabel" binding="brandLabel">
-            <constraints>
-              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
-            </constraints>
+          <grid id="r1011" binding="scrollContentPanel" custom-create="true" layout-manager="GridLayoutManager" row-count="3" column-count="6" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
+            <margin top="16" left="12" bottom="24" right="12"/>
+            <constraints/>
             <properties>
-              <font name="Segoe UI" size="24" style="3"/>
-              <horizontalAlignment value="0"/>
               <opaque value="false"/>
-              <text value="&lt;html&gt;&lt;div style='padding:0 6px;'&gt;&lt;font color='#0A84FF'&gt;HUSSLE&lt;/font&gt; &lt;font color='#FFD21F'&gt;FITNESS&lt;/font&gt;&lt;/div&gt;&lt;/html&gt;"/>
             </properties>
-          </component>
-          <component id="cde13" class="javax.swing.JLabel" binding="titleLabel">
-            <constraints>
-              <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <font name="Segoe UI" size="12" style="1"/>
-              <foreground color="-1"/>
-              <horizontalAlignment value="0"/>
-              <opaque value="false"/>
-              <text value="GYM MEMBERSHIP SYSTEM"/>
-            </properties>
-          </component>
-          <component id="d3763" class="javax.swing.JLabel" binding="subtitleLabel">
-            <constraints>
-              <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <font name="Segoe UI" size="11" style="0"/>
-              <foreground color="-7035976"/>
-              <horizontalAlignment value="0"/>
-              <opaque value="false"/>
-              <text value="Create your member account"/>
-            </properties>
-          </component>
-          <vspacer id="r1003">
-            <constraints>
-              <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false">
-                <minimum-size width="-1" height="8"/>
-                <preferred-size width="-1" height="8"/>
-                <maximum-size width="-1" height="8"/>
+            <border type="none"/>
+            <children>
+              <vspacer id="d3ee2">
+                <constraints>
+                  <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="6" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false"/>
+                </constraints>
+              </vspacer>
+              <hspacer id="71afd">
+                <constraints>
+                  <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+              </hspacer>
+              <grid id="18062" binding="cardPanel" custom-create="true" layout-manager="GridLayoutManager" row-count="14" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="6">
+                <margin top="24" left="32" bottom="24" right="32"/>
+                <constraints>
+                  <grid row="1" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="0" indent="0" use-parent-layout="false">
+                    <minimum-size width="390" height="-1"/>
+                    <preferred-size width="420" height="-1"/>
+                    <maximum-size width="440" height="-1"/>
+                  </grid>
+                </constraints>
+                <properties>
+                  <opaque value="false"/>
+                </properties>
+                <border type="none"/>
+                <children>
+                  <component id="r1002" class="javax.swing.JLabel" binding="brandLabel">
+                    <constraints>
+                      <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+                    </constraints>
+                    <properties>
+                      <font name="Segoe UI" size="24" style="3"/>
+                      <horizontalAlignment value="0"/>
+                      <opaque value="false"/>
+                      <text value="&lt;html&gt;&lt;font color='#0A84FF'&gt;HUSSLE&lt;/font&gt; &lt;font color='#FACC15'&gt;FITNESS&lt;/font&gt;&lt;/html&gt;"/>
+                    </properties>
+                  </component>
+                  <component id="cde13" class="javax.swing.JLabel" binding="titleLabel">
+                    <constraints>
+                      <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+                    </constraints>
+                    <properties>
+                      <font name="Segoe UI" size="12" style="1"/>
+                      <foreground color="-1"/>
+                      <horizontalAlignment value="0"/>
+                      <opaque value="false"/>
+                      <text value="GYM MEMBERSHIP SYSTEM"/>
+                    </properties>
+                  </component>
+                  <component id="d3763" class="javax.swing.JLabel" binding="subtitleLabel">
+                    <constraints>
+                      <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+                    </constraints>
+                    <properties>
+                      <font name="Segoe UI" size="12" style="0"/>
+                      <foreground color="-7035976"/>
+                      <horizontalAlignment value="0"/>
+                      <opaque value="false"/>
+                      <text value="Create your member account"/>
+                    </properties>
+                  </component>
+                  <component id="b3f40" class="javax.swing.JLabel" binding="userIDLabel">
+                    <constraints>
+                      <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                    </constraints>
+                    <properties>
+                      <font name="Segoe UI" size="12" style="1"/>
+                      <foreground color="-1906448"/>
+                      <opaque value="false"/>
+                      <text value="Full Name"/>
+                    </properties>
+                  </component>
+                  <component id="e64dc" class="javax.swing.JTextField" binding="nameTextField" custom-create="true">
+                    <constraints>
+                      <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
+                        <preferred-size width="340" height="38"/>
+                      </grid>
+                    </constraints>
+                    <properties/>
+                  </component>
+                  <component id="c857e" class="javax.swing.JLabel" binding="emailLabel">
+                    <constraints>
+                      <grid row="5" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                    </constraints>
+                    <properties>
+                      <font name="Segoe UI" size="12" style="1"/>
+                      <foreground color="-1906448"/>
+                      <opaque value="false"/>
+                      <text value="Email Address"/>
+                    </properties>
+                  </component>
+                  <component id="449ef" class="javax.swing.JTextField" binding="emailTextField" custom-create="true">
+                    <constraints>
+                      <grid row="6" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
+                        <preferred-size width="340" height="38"/>
+                      </grid>
+                    </constraints>
+                    <properties/>
+                  </component>
+                  <component id="c6e41" class="javax.swing.JLabel" binding="passwordLabel">
+                    <constraints>
+                      <grid row="7" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                    </constraints>
+                    <properties>
+                      <font name="Segoe UI" size="12" style="1"/>
+                      <foreground color="-1906448"/>
+                      <opaque value="false"/>
+                      <text value="Password"/>
+                    </properties>
+                  </component>
+                  <component id="a58c1" class="javax.swing.JPasswordField" binding="passwordTextField" custom-create="true">
+                    <constraints>
+                      <grid row="8" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
+                        <preferred-size width="340" height="38"/>
+                      </grid>
+                    </constraints>
+                    <properties/>
+                  </component>
+                  <component id="p1001" class="javax.swing.JLabel" binding="passwordErrorLabel">
+                    <constraints>
+                      <grid row="9" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                    </constraints>
+                    <properties>
+                      <font name="Segoe UI" size="11" style="0"/>
+                      <foreground color="-495247"/>
+                      <opaque value="false"/>
+                      <text value=" "/>
+                    </properties>
+                  </component>
+                  <component id="315d4" class="javax.swing.JLabel" binding="confirmLabel">
+                    <constraints>
+                      <grid row="10" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                    </constraints>
+                    <properties>
+                      <font name="Segoe UI" size="12" style="1"/>
+                      <foreground color="-1906448"/>
+                      <opaque value="false"/>
+                      <text value="Confirm Password"/>
+                    </properties>
+                  </component>
+                  <component id="add56" class="javax.swing.JPasswordField" binding="confirmTextField" custom-create="true">
+                    <constraints>
+                      <grid row="11" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
+                        <preferred-size width="340" height="38"/>
+                      </grid>
+                    </constraints>
+                    <properties/>
+                  </component>
+                  <component id="90483" class="javax.swing.JButton" binding="registerButton" custom-create="true" default-binding="true">
+                    <constraints>
+                      <grid row="12" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                        <preferred-size width="340" height="42"/>
+                      </grid>
+                    </constraints>
+                    <properties>
+                      <text value="Create Account"/>
+                    </properties>
+                  </component>
+                  <component id="1e3f9" class="javax.swing.JButton" binding="BackButton" custom-create="true">
+                    <constraints>
+                      <grid row="13" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                        <preferred-size width="340" height="42"/>
+                      </grid>
+                    </constraints>
+                    <properties>
+                      <text value="Back"/>
+                    </properties>
+                  </component>
+                </children>
               </grid>
-            </constraints>
-          </vspacer>
-          <component id="b3f40" class="javax.swing.JLabel" binding="userIDLabel">
-            <constraints>
-              <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <font name="Segoe UI" size="11" style="1"/>
-              <foreground color="-1906448"/>
-              <opaque value="false"/>
-              <text value="Full Name"/>
-            </properties>
-          </component>
-          <component id="e64dc" class="javax.swing.JTextField" binding="nameTextField" custom-create="true">
-            <constraints>
-              <grid row="5" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="340" height="38"/>
-              </grid>
-            </constraints>
-            <properties/>
-          </component>
-          <component id="c857e" class="javax.swing.JLabel" binding="emailLabel">
-            <constraints>
-              <grid row="6" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <font name="Segoe UI" size="11" style="1"/>
-              <foreground color="-1906448"/>
-              <opaque value="false"/>
-              <text value="Email Address"/>
-            </properties>
-          </component>
-          <component id="449ef" class="javax.swing.JTextField" binding="emailTextField" custom-create="true">
-            <constraints>
-              <grid row="7" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="340" height="38"/>
-              </grid>
-            </constraints>
-            <properties/>
-          </component>
-          <component id="c6e41" class="javax.swing.JLabel" binding="passwordLabel">
-            <constraints>
-              <grid row="8" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <font name="Segoe UI" size="11" style="1"/>
-              <foreground color="-1906448"/>
-              <opaque value="false"/>
-              <text value="Password"/>
-            </properties>
-          </component>
-          <component id="a58c1" class="javax.swing.JPasswordField" binding="passwordTextField" custom-create="true">
-            <constraints>
-              <grid row="9" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="340" height="38"/>
-              </grid>
-            </constraints>
-            <properties/>
-          </component>
-          <component id="p1001" class="javax.swing.JLabel" binding="passwordErrorLabel">
-            <constraints>
-              <grid row="10" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <font name="Segoe UI" size="11" style="0"/>
-              <foreground color="-491151"/>
-              <opaque value="false"/>
-              <text value=" "/>
-            </properties>
-          </component>
-          <component id="315d4" class="javax.swing.JLabel" binding="confirmLabel">
-            <constraints>
-              <grid row="11" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <font name="Segoe UI" size="11" style="1"/>
-              <foreground color="-1906448"/>
-              <opaque value="false"/>
-              <text value="Confirm Password"/>
-            </properties>
-          </component>
-          <component id="add56" class="javax.swing.JPasswordField" binding="confirmTextField" custom-create="true">
-            <constraints>
-              <grid row="12" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="340" height="38"/>
-              </grid>
-            </constraints>
-            <properties/>
-          </component>
-          <vspacer id="r1004">
-            <constraints>
-              <grid row="13" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false">
-                <minimum-size width="-1" height="8"/>
-                <preferred-size width="-1" height="8"/>
-                <maximum-size width="-1" height="8"/>
-              </grid>
-            </constraints>
-          </vspacer>
-          <component id="90483" class="javax.swing.JButton" binding="registerButton" custom-create="true" default-binding="true">
-            <constraints>
-              <grid row="14" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="340" height="44"/>
-              </grid>
-            </constraints>
-            <properties>
-              <text value="Create Account"/>
-            </properties>
-          </component>
-          <component id="r1005" class="javax.swing.JLabel" binding="footerLabel">
-            <constraints>
-              <grid row="16" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <font name="Segoe UI" size="10" style="2"/>
-              <foreground color="-10193781"/>
-              <horizontalAlignment value="0"/>
-              <opaque value="false"/>
-              <text value=""/>
-            </properties>
-          </component>
-          <component id="1e3f9" class="javax.swing.JButton" binding="BackButton" custom-create="true">
-            <constraints>
-              <grid row="15" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="340" height="44"/>
-              </grid>
-            </constraints>
-            <properties>
-              <text value="Back"/>
-            </properties>
-          </component>
+              <hspacer id="4809e">
+                <constraints>
+                  <grid row="1" column="2" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+              </hspacer>
+              <hspacer id="4809f">
+                <constraints>
+                  <grid row="1" column="3" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+              </hspacer>
+              <hspacer id="480a0">
+                <constraints>
+                  <grid row="1" column="4" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+              </hspacer>
+              <hspacer id="480a1">
+                <constraints>
+                  <grid row="1" column="5" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+              </hspacer>
+              <vspacer id="f2449">
+                <constraints>
+                  <grid row="2" column="1" row-span="1" col-span="1" vsize-policy="6" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false"/>
+                </constraints>
+              </vspacer>
+            </children>
+          </grid>
         </children>
-      </grid>
-      <hspacer id="4809e">
-        <constraints>
-          <grid row="2" column="2" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-      </hspacer>
-      <hspacer id="4809f">
-        <constraints>
-          <grid row="2" column="3" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-      </hspacer>
-      <hspacer id="480a0">
-        <constraints>
-          <grid row="2" column="4" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-      </hspacer>
-      <hspacer id="480a1">
-        <constraints>
-          <grid row="2" column="5" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-      </hspacer>
-      <hspacer id="480a2">
-        <constraints>
-          <grid row="2" column="6" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-      </hspacer>
-      <hspacer id="480a3">
-        <constraints>
-          <grid row="2" column="7" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-      </hspacer>
-      <vspacer id="f2449">
-        <constraints>
-          <grid row="3" column="1" row-span="1" col-span="1" vsize-policy="6" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false"/>
-        </constraints>
-      </vspacer>
+      </scrollpane>
     </children>
   </grid>
 </form>

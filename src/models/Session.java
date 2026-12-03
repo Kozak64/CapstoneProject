@@ -66,6 +66,9 @@ public class Session {
         if ("Cancelled".equalsIgnoreCase(status)) {
             throw new SessionFullException("Cannot book a cancelled session.");
         }
+        if ("Completed".equalsIgnoreCase(status)) {
+            throw new SessionFullException("Cannot book a completed session.");
+        }
         if (enrolledMembers.size() >= maxCapacity) {
             throw new SessionFullException("Session is already full.");
         }
@@ -80,6 +83,10 @@ public class Session {
 
     public void cancelSession() {
         this.status = "Cancelled";
+    }
+
+    public void completeSession() {
+        this.status = "Completed";
     }
 
     @Override

@@ -1,3 +1,2 @@
 sessionID,trainerUserID,sessionDate,type,maxCapacity,status,enrolledMemberIDs
-101,25-1231-123,2026-11-23T09:00,Strength & Conditioning,15,Scheduled,26-1233-830
-
+101,25-1231-123,2026-11-23T09:00,Strength & Conditioning,15,Completed,26-1233-830

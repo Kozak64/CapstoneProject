@@ -56,12 +56,14 @@ public class GymSystemManager {
             payments.addAll(FileStorageService.loadPayments(users, plans));
             attendanceRecords.addAll(FileStorageService.loadAttendance(users, sessions));
             syncCounters();
+            syncCompletedSessions();
         }
     }
 
     private void seedDefaultData() {
         MembershipPlan basic = new MembershipPlan(planIdCounter++, "Monthly Basic", 1200.0, 1, "Gym floor access");
-        MembershipPlan pro = new MembershipPlan(planIdCounter++, "Quarterly Pro", 3200.0, 3, "Gym + group classes");
+        MembershipPlan pro = new MembershipPlan(planIdCounter++, "Quarterly Pro", 3200.0, 3,
+                "Full gym access, unlimited group classes, locker access & quarterly fitness assessment");
         MembershipPlan elite = new MembershipPlan(planIdCounter++, "Annual Elite", 11000.0, 12, "All access + PT sessions");
         plans.add(basic);
         plans.add(pro);
@@ -108,6 +110,24 @@ public class GymSystemManager {
         for (Attendance a : attendanceRecords) {
             if (a.getAttendanceID() >= attendanceIdCounter) attendanceIdCounter = a.getAttendanceID() + 1;
         }
+    }
+
+    /** Automatically transitions past "Scheduled" sessions to "Completed" and persists to sessions.csv. */
+    public boolean syncCompletedSessions() {
+        LocalDateTime now = LocalDateTime.now();
+        boolean changed = false;
+        for (Session s : sessions) {
+            if ("Scheduled".equalsIgnoreCase(s.getStatus())
+                    && s.getSessionDate() != null
+                    && s.getSessionDate().isBefore(now)) {
+                s.completeSession();
+                changed = true;
+            }
+        }
+        if (changed) {
+            FileStorageService.saveSessions(sessions);
+        }
+        return changed;
     }
 
     private void saveAll() {
@@ -204,10 +224,12 @@ public class GymSystemManager {
     }
 
     public List<Session> getSessions() {
+        syncCompletedSessions();
         return new ArrayList<>(sessions);
     }
 
     public List<Session> getSessionsForTrainer(Trainer trainer) {
+        syncCompletedSessions();
         List<Session> result = new ArrayList<>();
         if (trainer == null) return result;
         for (Session s : sessions) {
@@ -272,13 +294,13 @@ public class GymSystemManager {
     // --- Member Actions ---
 
     /** Enrolls an active member into a scheduled session and persists the update. */
-
     public void bookSession(Member member, int sessionID)
             throws SessionFullException {
         if (member == null) {
             throw new IllegalArgumentException("Member is required.");
         }
 
+        syncCompletedSessions();
         Session session = findSessionById(sessionID);
 
         if (session == null) {
@@ -300,6 +322,14 @@ public class GymSystemManager {
         // Check membership expiration
         if (member.getExpiryDate().isBefore(LocalDate.now())) {
             throw new IllegalStateException("Cannot book a session: membership has expired.");
+        }
+
+        // Check session status before date check so completed/cancelled sessions report clearly
+        if ("Cancelled".equalsIgnoreCase(session.getStatus())) {
+            throw new SessionFullException("Cannot book a cancelled session.");
+        }
+        if ("Completed".equalsIgnoreCase(session.getStatus())) {
+            throw new SessionFullException("Cannot book a completed session.");
         }
 
         // Check session schedule
@@ -358,17 +388,28 @@ public class GymSystemManager {
     // --- Trainer Actions ---
 
     public void updateSessionDate(int sessionID, LocalDateTime newDate) {
+        syncCompletedSessions();
         Session session = findSessionById(sessionID);
-        if (session != null) {
+        if (session != null && "Scheduled".equalsIgnoreCase(session.getStatus())) {
             session.setSessionDate(newDate);
             FileStorageService.saveSessions(sessions);
         }
     }
 
     public void cancelSession(int sessionID) {
+        syncCompletedSessions();
         Session session = findSessionById(sessionID);
-        if (session != null) {
+        if (session != null && "Scheduled".equalsIgnoreCase(session.getStatus())) {
             session.cancelSession();
+            FileStorageService.saveSessions(sessions);
+        }
+    }
+
+    public void completeSession(int sessionID) {
+        syncCompletedSessions();
+        Session session = findSessionById(sessionID);
+        if (session != null && "Scheduled".equalsIgnoreCase(session.getStatus())) {
+            session.completeSession();
             FileStorageService.saveSessions(sessions);
         }
     }
@@ -385,16 +426,6 @@ public class GymSystemManager {
     }
 
     // --- Admin Actions ---
-
-    public Member addMember(String userID, String name, String email, String password, MembershipPlan plan, String status)
-            throws DuplicateUserException {
-        if (userIDExists(userID)) throw new DuplicateUserException("User ID already exists.");
-        if (emailExists(email)) throw new DuplicateUserException("Email already registered.");
-        Member m = new Member(userID, name, email, password, membershipCounter++, plan, LocalDate.now(), status);
-        users.add(m);
-        FileStorageService.saveUsers(users);
-        return m;
-    }
 
     public void removeMember(String userID) {
         User target = findUserById(userID);
