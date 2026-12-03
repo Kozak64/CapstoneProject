@@ -152,28 +152,14 @@ public class MemberDashboard extends JFrame {
             lblPlanValue.setText(planName);
             lblExpiryValue.setText(expiryText);
             lblStatusValue.setText(statusText);
-            lblStatusValue.setIcon(new UITheme.StatusDotIcon(resolveStatusColor(statusText), 12));
+            lblStatusValue.setIcon(null);
         } else {
             lblDashboardTitle.setText("Member Portal - Guest Member");
             lblPlanValue.setText("No Active Plan");
             lblExpiryValue.setText("N/A");
             lblStatusValue.setText("Preview Mode");
-            lblStatusValue.setIcon(new UITheme.StatusDotIcon(UITheme.STATUS_AMBER, 12));
+            lblStatusValue.setIcon(null);
         }
-    }
-
-    private Color resolveStatusColor(String statusText) {
-        if (statusText == null) {
-            return UITheme.TEXT_SLATE;
-        }
-        String lower = statusText.trim().toLowerCase();
-        if ("active".equals(lower)) {
-            return UITheme.STATUS_GREEN;
-        }
-        if ("expired".equals(lower) || "pending".equals(lower)) {
-            return UITheme.STATUS_AMBER;
-        }
-        return UITheme.STATUS_RED;
     }
 
     private void setupTablesAndCombos() {
