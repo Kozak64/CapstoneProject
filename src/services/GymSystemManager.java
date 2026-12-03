@@ -272,18 +272,50 @@ public class GymSystemManager {
     // --- Member Actions ---
 
     /** Enrolls an active member into a scheduled session and persists the update. */
-    public void bookSession(Member member, int sessionID) throws SessionFullException {
+
+    public void bookSession(Member member, int sessionID)
+            throws SessionFullException {
+        if (member == null) {
+            throw new IllegalArgumentException("Member is required.");
+        }
+
         Session session = findSessionById(sessionID);
+
         if (session == null) {
             throw new IllegalArgumentException("Session not found.");
         }
+
+        // Check membership status
         if (!"Active".equalsIgnoreCase(member.getStatus())) {
             throw new IllegalStateException("Cannot book session: membership is " + member.getStatus());
         }
+
+        // Check membership plan
+        if (member.getMembershipPlan() == null
+                || member.getExpiryDate() == null) {
+
+            throw new IllegalStateException("Cannot book a session without an active membership plan.");
+        }
+
+        // Check membership expiration
+        if (member.getExpiryDate().isBefore(LocalDate.now())) {
+            throw new IllegalStateException("Cannot book a session: membership has expired.");
+        }
+
+        // Check session schedule
+        if (session.getSessionDate() == null
+                || !session.getSessionDate().isAfter(LocalDateTime.now())) {
+
+            throw new IllegalStateException("Cannot book a session that has already started or passed.");
+        }
+
+        // Book session
         session.book(member);
+
         if (!member.getBookedSessions().contains(session)) {
             member.getBookedSessions().add(session);
         }
+
         FileStorageService.saveSessions(sessions);
     }
 
@@ -302,8 +334,8 @@ public class GymSystemManager {
     /** Processes a membership payment via {@link ReceiptAuditDecorator} and saves payment/user state. */
     public Payment processPayment(Member member, MembershipPlan plan, String method, double amount)
             throws InvalidPaymentException {
-        if (amount <= 0) {
-            throw new InvalidPaymentException("Payment amount must be greater than 0.");
+        if (amount > plan.getPrice() || amount < plan.getPrice()){
+            throw new InvalidPaymentException("Please pay with the exact price.");
         }
         Payment payment = new Payment(paymentIdCounter++, member, plan, amount, method);
         PaymentProcess decoratedPayment = new ReceiptAuditDecorator(payment);
